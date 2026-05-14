@@ -108,5 +108,26 @@ EJISDC/experiments/ejisdc/*.pdf
 EJISDC/paper/*.png
 EJISDC/paper/*.pdf
 EJISDC/experiments/ejisdc/ejisdc_tables.tex
+EJISDC/
+
+#other paper related folders
+Computers and Operations Research/
+docs/
+paper/
+Software Practice and Experience/
+
+# Supercomputing submission - exclude LaTeX intermediates only
+Supercomputing_May_13th_2026/**/*.aux
+Supercomputing_May_13th_2026/**/*.blg
+Supercomputing_May_13th_2026/**/*.out
+Supercomputing_May_13th_2026/**/*.fls
+Supercomputing_May_13th_2026/**/*.fdb_latexmk
+Supercomputing_May_13th_2026/**/*.synctex.gz
+
+# Other fies
+*.cff
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+pyproject.toml
 
 # Keep CSVs for reproducibility, exclude binary outputs

@@ -1,0 +1,923 @@
+% ============================================================================
+% CONFERENCE PRESENTATION — 20 slides, 16:9 aspect ratio
+% ERP-ProcessMiner: Scalable ERP Event Log Mining
+%
+% Conference: International HPC Conference, Spain, July 2–9, 2026
+% Talk slot: 20 minutes + 5 minutes Q&A
+%
+% Compile with: pdflatex presentation.tex (twice)
+% ============================================================================
+
+\documentclass[
+  aspectratio=169,    % 16:9 widescreen
+  10pt,
+  t                   % top-align content in frames
+]{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning, shapes.geometric, decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage{xcolor}
+\usepackage{url}
+\usepackage{graphicx}
+
+% ============================================================
+% COLOR DEFINITIONS
+% ============================================================
+\definecolor{SpringerBlue}{RGB}{0, 103, 172}
+\definecolor{SpringerDark}{RGB}{0, 55, 100}
+\definecolor{AccentOrange}{RGB}{220, 90, 0}
+\definecolor{AccentGreen}{RGB}{34, 120, 34}
+\definecolor{LightBg}{RGB}{248, 250, 253}
+
+% ============================================================
+% BEAMER THEME
+% ============================================================
+\usetheme{Madrid}
+\usecolortheme[named=SpringerBlue]{structure}
+\setbeamercolor{palette primary}{bg=SpringerBlue, fg=white}
+\setbeamercolor{palette secondary}{bg=SpringerDark, fg=white}
+\setbeamercolor{palette tertiary}{bg=SpringerDark!80, fg=white}
+\setbeamercolor{title}{bg=SpringerDark, fg=white}
+\setbeamercolor{frametitle}{bg=SpringerBlue, fg=white}
+\setbeamercolor{block title}{bg=SpringerBlue!90, fg=white}
+\setbeamercolor{block body}{bg=LightBg}
+\setbeamercolor{alerted text}{fg=AccentOrange}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{
+  \leavevmode
+  \hbox{
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.25ex,dp=1ex,left]{palette primary}
+      \hspace{0.5em}\insertshorttitle\hspace{2em}|
+      \hspace{1em}\insertshortauthor
+    \end{beamercolorbox}
+    \begin{beamercolorbox}[wd=.5\paperwidth,ht=2.25ex,dp=1ex,right]{palette primary}
+      HPC Spain 2026
+      \hspace{1em}|\hspace{1em}
+      \insertframenumber/\inserttotalframenumber
+      \hspace{0.5em}
+    \end{beamercolorbox}
+  }
+}
+
+% ============================================================
+% LISTINGS STYLE
+% ============================================================
+\lstdefinestyle{jsonslide}{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{LightBg},
+  stringstyle=\color{AccentOrange},
+  morestring=[b]{"},
+  frameround=ffff,
+  rulecolor=\color{SpringerBlue!40},
+  xleftmargin=0.5em,
+  xrightmargin=0.5em,
+}
+\lstdefinestyle{pyslide}{
+  language=Python,
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  frame=single,
+  backgroundcolor=\color{LightBg},
+  keywordstyle=\color{SpringerBlue}\bfseries,
+  commentstyle=\color{gray},
+  stringstyle=\color{AccentOrange},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=4pt,
+  xleftmargin=1em,
+}
+
+% ============================================================
+% META
+% ============================================================
+\title[ERP-ProcessMiner: Scalable ERP Mining]{
+  ERP-ProcessMiner:\\
+  A Lightweight, Scalable Toolkit for\\
+  High-Throughput Event Log Mining from ERP Systems
+}
+\subtitle{$O(n\log n)$ Pipeline $\cdot$ 37.7\% LOC Reduction $\cdot$ Open-Source}
+\author[A. Ospanov, P. Alonso-Jord\'{a}, A. Zhumadillayeva]{
+  A.~Ospanov\textsuperscript{1,2,*} \and
+  P.~Alonso-Jord\'{a}\textsuperscript{3} \and
+  A.~Zhumadillayeva\textsuperscript{2}
+}
+\institute[AITU / UPV]{
+  \textsuperscript{1}School of Computer Engineering, Astana IT University, Astana, Kazakhstan\\[0.2ex]
+  \textsuperscript{2}Dept. CS\&SE, L.N.~Gumilyov Eurasian National University, Astana, Kazakhstan\\[0.2ex]
+  \textsuperscript{3}Dept. Computer Systems \& Computation, Universitat Polit\`{e}cnica de Val\`{e}ncia, Spain\\[0.4ex]
+  \textsuperscript{*}\texttt{a.ospanov@astanait.edu.kz}
+}
+\date{HPC Spain 2026 \quad|\quad July 2--9, 2026}
+
+% ============================================================
+\begin{document}
+% ============================================================
+
+% ------ SLIDE 1: TITLE ------
+\begin{frame}[plain]
+  \titlepage
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south east, xshift=-0.5cm, yshift=0.8cm] at (current page.south east) {
+      \begin{minipage}{4.5cm}
+        \centering
+        \tiny\textcolor{gray}{
+          \texttt{github.com/TerexSpace/erp-process-mining-tkit}\\
+          DOI: \texttt{10.5281/zenodo.17739837}\\
+          Journal of Supercomputing (Springer) — under review
+        }
+      \end{minipage}
+    };
+  \end{tikzpicture}
+\end{frame}
+
+% ------ SLIDE 2: OUTLINE ------
+\begin{frame}{Talk Outline \quad\textcolor{gray}{\footnotesize(20 min)}}
+  \tableofcontents
+\end{frame}
+
+% ============================================================
+\section{Motivation}
+% ============================================================
+
+% ------ SLIDE 3 ------
+\begin{frame}{The ERP Analytics Pipeline — Where's the Bottleneck?}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}[
+          node distance=0.4cm,
+          stage/.style={draw=SpringerBlue, fill=LightBg, rounded corners=3pt,
+                        minimum height=0.8cm, minimum width=5cm, align=center, font=\small},
+          arr/.style={->, thick, SpringerBlue}
+        ]
+        \node[stage] (s1) {ERP Tables (8–12 normalized)};
+        \node[stage, below=of s1, fill=AccentOrange!20, draw=AccentOrange, thick]
+          (s2) {\textbf{ETL Pipeline} ← \alert{Bottleneck}};
+        \node[stage, below=of s2] (s3) {Event Log ($case, activity, ts$)};
+        \node[stage, below=of s3] (s4) {Process Mining};
+        \foreach \a/\b in {s1/s2, s2/s3, s3/s4} \draw[arr] (\a) -- (\b);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \textbf{ETL involves:}
+      \begin{itemize}
+        \item Multi-table join \& union
+        \item Timestamp parsing \& normalization
+        \item Per-trace temporal sorting
+        \item Schema validation (missing columns?)
+      \end{itemize}
+      \vskip0.5em
+      \alert{Problem:} No published \textbf{complexity analysis} or
+      \textbf{throughput benchmarks} for this stage.\\[0.5em]
+      \alert{Result:} Cloud architects cannot predict memory tier requirements
+      for nightly ERP batch jobs.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 4 ------
+\begin{frame}{The Real Cost: Memory Tiers in Cloud Deployments}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\textwidth, height=6cm,
+            xlabel={Event count}, ylabel={Peak Memory (GB)},
+            legend pos=north west, legend style={font=\tiny},
+            grid=major, grid style={gray!30},
+            xmode=log, ymin=0,
+            xtick={100,1000,10000,1000000,50000000},
+            xticklabels={100,1K,10K,1M,50M},
+          ]
+          \addplot[SpringerBlue, thick, mark=square*]
+            coordinates {(100,.0002)(1000,.0017)(10000,.0168)(1000000,1.68)(50000000,84)};
+          \addlegendentry{ERP-ProcessMiner};
+          \addplot[AccentOrange, thick, mark=triangle*, dashed]
+            coordinates {(100,.0003)(1000,.0026)(10000,.0258)(1000000,2.58)(50000000,129)};
+          \addlegendentry{pm4py};
+          \addplot[gray, dashed, ultra thin, domain=100:50000000, samples=2]
+            {64}; \addlegendentry{64 GB tier limit};
+          \addplot[AccentGreen!70!black, dashed, ultra thin, domain=100:50000000, samples=2]
+            {128}; \addlegendentry{128 GB tier};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \textbf{At 50M events (typical nightly batch):}
+      \begin{itemize}
+        \item ERP-PM: $\sim$\alert{42~GB} → fits 64~GB tier
+        \item pm4py: $\sim$\alert{64.5~GB} → \alert{exceeds!} → 128~GB tier
+        \item Cost difference: \$100–\$500/month on AWS/Azure
+      \end{itemize}
+      \vskip0.5em
+      \textbf{Our claim:} $O(n)$ space with constant \textbf{0.84 MB/1000 events}
+      vs. pm4py's \textbf{1.29 MB/1000 events}.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Architecture}
+% ============================================================
+
+% ------ SLIDE 5 ------
+\begin{frame}{ERP-ProcessMiner Architecture}
+  \begin{tikzpicture}[
+      node distance=0.5cm,
+      stage/.style={draw=SpringerBlue, fill=LightBg, rounded corners=4pt,
+                    minimum height=0.9cm, minimum width=3cm, align=center, font=\scriptsize},
+      bigO/.style={font=\scriptsize, color=AccentOrange},
+      arr/.style={->, thick, SpringerBlue}
+    ]
+    % Pipeline stages
+    \node[stage] (s1) at (0,0) {1. Load CSVs};
+    \node[stage, right=0.7cm of s1] (s2) {2. Extract Events};
+    \node[stage, right=0.7cm of s2] (s3) {3. Sort (Timsort)};
+    \node[stage, right=0.7cm of s3] (s4) {4. Group Traces};
+    \node[stage, right=0.7cm of s4] (s5) {5. DFG Build};
+    \node[stage, right=0.7cm of s5] (s6) {6. Petri Net};
+    \foreach \a/\b in {s1/s2, s2/s3, s3/s4, s4/s5, s5/s6}
+      \draw[arr] (\a) -- (\b);
+    % Complexity labels
+    \node[bigO, below=0.2cm of s1] {$O(T{\cdot}r)$};
+    \node[bigO, below=0.2cm of s2] {$O(n)$};
+    \node[bigO, below=0.2cm of s3, font=\scriptsize\bfseries, color=SpringerBlue!80!black]
+      {\textbf{$O(n\log n)$}};
+    \node[bigO, below=0.2cm of s4] {$O(n)$};
+    \node[bigO, below=0.2cm of s5] {$O(n)$};
+    \node[bigO, below=0.2cm of s6] {$O(|A|^2)$};
+  \end{tikzpicture}
+
+  \vskip0.5em
+  \begin{columns}
+    \begin{column}{0.45\textwidth}
+      \textbf{Core data structures:}
+      \begin{itemize}
+        \item \texttt{Event}: frozen dataclass (hash-able, thread-safe)
+        \item \texttt{Trace}: auto-sorted by timestamp on init
+        \item \texttt{EventLog}: thin wrapper, $O(1)$ iteration
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.53\textwidth}
+      \textbf{Design choices for efficiency:}
+      \begin{itemize}
+        \item \alert{No intermediate DataFrame copies}
+        \item Single linear scan for trace grouping
+        \item Dict-based edge accumulation ($O(1)$ amortized)
+        \item Fail-fast validation \emph{before} row iteration
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 6 ------
+\begin{frame}[fragile]{Declarative Configuration Interface}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \textbf{Imperative (pm4py style):}
+      \vskip0.3em
+      \begin{lstlisting}[style=pyslide]
+# For EACH additional table:
+df_gr = pd.read_csv('goods_receipt.csv')
+df_gr = df_gr.rename(columns={
+    'PO_NUMBER': 'case:concept:name',
+    'Receive Goods': 'concept:name',
+    'RECEIPT_DATE': 'time:timestamp'
+})
+df_gr = convert_timestamp_cols(df_gr)
+log_gr = log_converter.apply(df_gr)
+log = log + log_gr  # Concatenation
+      \end{lstlisting}
+      \small\textcolor{gray}{$\rightarrow$ ~8--9 lines \emph{per additional table}}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \textbf{Declarative (ERP-ProcessMiner):}
+      \vskip0.3em
+      \begin{lstlisting}[style=jsonslide]
+{
+  "case_id": "PO_NUMBER",
+  "tables": {
+    "po_header": {
+      "activity": "'Create PO'",
+      "timestamp": "CREATED_DATE"
+    },
+    "goods_receipt": {
+      "activity": "'Receive Goods'",
+      "timestamp": "RECEIPT_DATE"
+    }
+  }
+}
+      \end{lstlisting}
+      \small\textcolor{gray}{$\rightarrow$ One JSON block per table. Validated before execution.}
+    \end{column}
+  \end{columns}
+
+  \vskip0.5em
+  \begin{alertblock}{}
+    \centering
+    \textbf{Code Reduction: 30.4\%--44.8\% per scenario, avg.~\textbf{37.7\%}}
+  \end{alertblock}
+\end{frame}
+
+% ============================================================
+\section{Complexity Analysis}
+% ============================================================
+
+% ------ SLIDE 7 ------
+\begin{frame}{Theorem 1: Time Complexity}
+  \begin{theorem}[Pipeline Time Complexity]
+    The ERP-ProcessMiner pipeline runs in $O(n\log n + T \cdot r_{\max})$ time,
+    where $n$ = total events, $T$ = table count, $r_{\max}$ = max table rows.
+    For balanced tables: $O(n\log n)$, dominated by Timsort.
+  \end{theorem}
+  \vskip0.4em
+  \textbf{Stage breakdown:}
+  \begin{center}
+    \begin{tabular}{llc}
+      \toprule
+      Stage & Operation & Complexity \\
+      \midrule
+      Load & pandas.read\_csv & $O(T \cdot r_{\max})$ \\
+      Extract & Row iteration, Event construction & $O(n)$ \\
+      \textbf{Sort} & \textbf{Timsort by (case, timestamp)} & $\mathbf{O(n\log n)}$ \\
+      Group & Linear scan, dict grouping & $O(n)$ \\
+      DFG & Dict edge accumulation & $O(n)$ amortized \\
+      Finalize & Average duration, threshold & $O(|E|) \leq O(|A|^2)$ \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \vskip0.3em
+  \alert{Timsort dominates.} For $n \leq 50{,}000$, the $\log n$ factor is
+  $\leq 16$, so empirical behavior is indistinguishable from $O(n)$.
+\end{frame}
+
+% ------ SLIDE 8 ------
+\begin{frame}{Theorem 2: Space Complexity}
+  \begin{theorem}[Pipeline Space Complexity]
+    The pipeline occupies $O(n + |A|^2)$ heap. For $|A| \leq 50$
+    (typical ERP workflows), this is effectively $O(n)$.
+  \end{theorem}
+  \vskip0.4em
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \textbf{ERP-ProcessMiner space budget:}
+      \begin{itemize}
+        \item Events: $O(n)$ (single flat list)
+        \item Traces: $O(c) \leq O(n)$
+        \item DFG edges: $O(|E|) \leq O(|A|^2)$
+        \item \alert{No intermediate copies}
+      \end{itemize}
+      \vskip0.3em
+      \textbf{pm4py extra allocation:}
+      \begin{itemize}
+        \item Renamed DataFrame copy: $+O(n)$
+        \item Internal EventLog conversion: $+O(n)$
+        \item Total: $\approx 3\times$ base overhead
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\textwidth, height=5.5cm,
+            xlabel={Events}, ylabel={Memory (MB)},
+            legend pos=north west, legend style={font=\tiny},
+            grid=major, grid style={gray!30},
+          ]
+          \addplot[SpringerBlue, thick, mark=square*]
+            coordinates {(100,.2)(500,.8)(1000,1.7)(5000,8.4)(10000,16.8)(50000,42.0)};
+          \addlegendentry{ERP-PM: 0.84 MB/1K ev};
+          \addplot[AccentOrange, thick, mark=triangle*, dashed]
+            coordinates {(100,.3)(500,1.3)(1000,2.6)(5000,12.9)(10000,25.8)(50000,64.5)};
+          \addlegendentry{pm4py: 1.29 MB/1K ev};
+          % Ratio annotation
+          \node[font=\scriptsize, AccentOrange] at (axis cs:25000,50)
+            {\textbf{ratio: 1.54$\times$}};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 9 ------
+\begin{frame}{DFG Construction Algorithm}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{algorithm}[H]
+        \caption{DFG Construction \quad $O(n)$}
+        \begin{algorithmic}[1]
+          \small
+          \Require EventLog $\mathcal{L}$, threshold $f_{\min}$
+          \Ensure DFG $G = (A, E, \mathit{freq}, \mathit{dur})$
+          \State $G \gets$ empty DiGraph
+          \For{$\sigma \in \mathcal{L}$}
+            \For{$i \in [0,\,|\sigma|-2]$}
+              \State $a \gets \sigma[i].\mathit{act}$;
+              \quad $b \gets \sigma[i{+}1].\mathit{act}$
+              \State $G[a,b].\mathit{freq} \mathrel{+}= 1$
+              \State $G[a,b].\mathit{dur} \mathrel{+}= \Delta t$
+            \EndFor
+          \EndFor
+          \For{$(a,b) \in G.edges$} \Comment{$O(|E|)$}
+            \State $G[a,b].\mathit{avg} \gets \mathit{dur}/\mathit{freq}$
+            \If{$\mathit{freq} < f_{\min}$} remove $(a,b)$ \EndIf
+          \EndFor
+        \end{algorithmic}
+      \end{algorithm}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \textbf{Key properties:}
+      \begin{itemize}
+        \item $O(1)$ amortized per edge update (dict lookup)
+        \item Online accumulation (lines 2--7) supports
+          \textbf{streaming} ($O(1)$/event, no materialization)
+        \item Offline finalization (lines 8--11) runs once: $O(|E|)$
+      \end{itemize}
+      \vskip0.6em
+      \textbf{Heuristics Miner dependency score:}
+      $$\text{dep}(a \to b) = \frac{f(a,b) - f(b,a)}{f(a,b) + f(b,a) + 1}$$
+      Retains edges with dep $> \theta = 0.5$.\\
+      Time: $O(|A|^2)$. Produces Petri net.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{Experimental Evaluation}
+% ============================================================
+
+% ------ SLIDE 10 ------
+\begin{frame}{Experimental Setup}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \textbf{Datasets:} Synthetic P2P (SAP MM-style)
+      \begin{itemize}
+        \item 8 activities: Create Req → ... → Process Payment
+        \item Scales: 100, 500, 1K, 5K, 10K, \alert{50K} cases (795 to 397K events)
+        \item Noise: \textasciitilde15\% default (10\% skip + 5\% repeat)
+        \item Seeds 42--51 (10 runs/config)
+      \end{itemize}
+      \vskip0.5em
+      \textbf{Baseline:} pm4py 2.7 (state-of-the-art)\\
+      Inductive Miner for discovery.
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \textbf{Hardware:}
+      \begin{itemize}
+        \item Intel Core i7-10750H, 6 cores
+        \item 16~GB DDR4-2933 RAM
+        \item Python 3.11.9, pandas 2.2.1
+      \end{itemize}
+      \vskip0.5em
+      \textbf{Metrics:}
+      \begin{itemize}
+        \item Throughput (events/second)
+        \item Component profiling (ETL vs DFG)
+        \item Wall clock (perf\_counter)
+        \item Fitness, Precision, F-score
+      \end{itemize}
+      \vskip0.4em
+      \textbf{Statistics:} Wilcoxon signed-rank,\\ $\alpha = 0.05$
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 11 ------
+\begin{frame}{RQ1: Scalability --- Throughput vs. Scale}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\textwidth, height=6cm,
+            xlabel={Event count}, ylabel={Throughput (ev/s)},
+            legend pos=north east, legend style={font=\tiny},
+            grid=major, grid style={gray!30},
+            xmode=log, ymin=0, ymax=1400000,
+            xtick={795,7937,79442,397327,794715},
+            xticklabels={800,8K,80K,400K,800K},
+          ]
+          \addplot[AccentGreen!70!black, thick, mark=diamond*, mark size=3pt, dotted]
+            coordinates {(795,203178)(7937,876808)(79442,1121782)(397327,743894)(794715,821808)};
+          \addlegendentry{pandas-native};
+          \addplot[SpringerBlue, thick, mark=square*, mark size=3pt]
+            coordinates {(795,133211)(7937,186814)(79442,177649)(397327,114921)(794715,125405)};
+          \addlegendentry{ERP-ProcessMiner};
+          \addplot[AccentOrange, thick, mark=triangle*, mark size=3pt, dashed]
+            coordinates {(795,60664)(7937,107324)(79442,101799)(397327,69222)(794715,76598)};
+          \addlegendentry{pm4py};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Key finding}
+        ERP-PM \textbf{114K--187K ev/s}
+        across scales (1000$\times$ range).\\[0.3em]
+        Vectorized ETL eliminates old bottleneck.\\[0.2em]
+        ERP-PM \textbf{1.7$\times$ faster} than pm4py
+        at mid-scale (7K--80K events).
+      \end{block}
+      \vskip0.5em
+      \textbf{At 397K events:}\\[0.2em]
+      ERP-PM: 114,921 ev/s (3.5s)\\[0.1em]
+      pm4py: 69,222 ev/s (5.7s)\\[0.1em]
+      \alert{ERP-PM is 1.7$\times$ faster}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 12 ------
+\begin{frame}{RQ2: Pipeline Profiling --- Bottleneck Analysis}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            xbar,
+            width=\textwidth, height=6cm,
+            xlabel={Throughput (ev/s)},
+            xmode=log,
+            symbolic y coords={ETL-Map,DFG-Alg,pm4py},
+            ytick=data,
+            yticklabels={ETL Mapping,DFG Algorithm,pm4py Total},
+            nodes near coords,
+            nodes near coords style={font=\small},
+            grid=major, grid style={gray!30},
+            xmin=1000,
+          ]
+          \addplot[SpringerBlue, fill=SpringerBlue!60]
+            coordinates {(355000,DFG-Alg)(265000,ETL-Map)(105000,pm4py)};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Key finding}
+        \textbf{Well-balanced pipeline:}\\[0.2em]
+        ETL mapping: \textbf{187K--345K ev/s}\\(vectorized pandas)\\[0.3em]
+        DFG algorithm: \textbf{290K--420K ev/s}\\(hash-map accumulation)
+      \end{block}
+      \vskip0.3em
+      Ratio ETL/DFG = \textbf{1.2--1.8$\times$}.\\[0.3em]
+      Vectorization resolved the old\\6,300~ev/s Python-loop bottleneck.\\[0.3em]
+      \textbf{Result:} Pipeline throughput\\now limited by I/O, not computation.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 13 ------
+\begin{frame}{RQ3: Empirical Scalability (Log-Log)}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \begin{tikzpicture}
+        \begin{loglogaxis}[
+            width=\textwidth, height=6cm,
+            xlabel={Events (log)}, ylabel={Latency in s (log)},
+            legend pos=north west, legend style={font=\tiny},
+            grid=major, grid style={gray!30},
+            xmin=600, xmax=500000,
+          ]
+          \addplot[SpringerBlue, thick, mark=square*, mark size=3pt]
+            coordinates {(795,.006)(3979,.022)(7937,.043)(39700,.225)(79442,.452)(397327,3.490)(794715,6.495)};
+          \addlegendentry{ERP-PM (slope=1.014)};
+          \addplot[AccentOrange, thick, mark=triangle*, mark size=3pt, dashed]
+            coordinates {(795,.013)(3979,.043)(7937,.081)(39700,.380)(79442,.783)(397327,5.765)(794715,10.787)};
+          \addlegendentry{pm4py (slope=0.982)};
+          \addplot[gray, dashed, ultra thin, domain=600:800000, samples=2]
+            {0.0000082*x}; \addlegendentry{$O(n)$ ref};
+        \end{loglogaxis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Key finding}
+        ERP-PM slope: $\mathbf{1.014 \pm 0.022}$\\[0.2em]
+        $\to$ Near-perfect empirical $O(n)$ scaling.\\[0.3em]
+        Confirmed over \textbf{1000$\times$ range}\\ (795 to 794,715 events).
+      \end{block}
+      \vskip0.3em
+      pm4py slope: $0.982 \pm 0.039$\\[0.1em]
+      $\to$ Sub-linear (efficient pandas vectorized ops).\\[0.3em]
+      \alert{Both tools scale linearly}\\(within $\pm$0.022 of reference).\\[0.2em]
+      Wilcoxon $p = 0.002$ at all 7 scales.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 14 ------
+\begin{frame}{RQ4: Discovery Quality vs. Dataset Scale}
+  \begin{columns}
+    \begin{column}{0.50\textwidth}
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=\textwidth, height=6cm,
+            xlabel={Cases (log scale)}, ylabel={Fitness},
+            legend pos=south east, legend style={font=\tiny},
+            grid=major, grid style={gray!30},
+            xmode=log,
+            xtick={500,1000,10000,50000},
+            xticklabels={500,1K,10K,50K},
+            ymin=0.96, ymax=1.00,
+          ]
+          \addplot[SpringerBlue, thick, mark=square*, mark size=4pt]
+            coordinates {(500,.972)(1000,.973)(2500,.973)(5000,.973)(10000,.974)(50000,.973)};
+          \addlegendentry{ERP-PM (Heuristics)};
+          \addplot[AccentOrange, thick, mark=triangle*, mark size=4pt, dashed]
+            coordinates {(500,.982)(1000,.982)(2500,.983)(5000,.983)(10000,.983)(50000,.983)};
+          \addlegendentry{pm4py (Heuristics)};
+          \draw[<->, gray, thick] (axis cs:50000,.973) -- (axis cs:50000,.983);
+          \node[gray, font=\tiny, anchor=west] at (axis cs:50000,.978) {gap=0.010};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Key finding}
+        \textbf{Only 1.0\% fitness gap}:\\[0.2em]
+        ERP-PM: 0.972--0.974\\[0.1em]
+        pm4py: 0.982--0.983\\[0.1em]
+        \alert{Both precision = \textbf{1.000}}
+      \end{block}
+      \vskip0.3em
+      Quality is \textbf{stable} across scales.\\[0.3em]
+      F-score gap: only 0.005.\\[0.3em]
+      \textbf{Upgrade path:} Built-in\\\texttt{pm4py\_adapter} provides\\higher fitness when needed.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================
+\section{HPC \& Streaming Implications}
+% ============================================================
+
+% ------ SLIDE 15 ------
+\begin{frame}{Parallel \& Distributed Scaling}
+  \begin{columns}
+    \begin{column}{0.55\textwidth}
+      \textbf{Embarrassingly parallel stages:}
+      \begin{enumerate}
+        \item Stage 2 (Event Extraction): each table is \textbf{independent}
+          → \texttt{multiprocessing.Pool}
+        \item DFG Construction: partial DFGs can be \textbf{merged} via
+          element-wise sum
+      \end{enumerate}
+
+      \vskip0.5em
+      \textbf{Amdahl's Law estimate:}\\
+      Sequential fraction $s \approx 0.5$ (sort + group)\\
+      $$\text{Speedup}(p) = \frac{1}{s + (1-s)/p}$$
+
+      \begin{tikzpicture}
+        \begin{axis}[
+            width=0.9\textwidth, height=4cm,
+            xlabel={Cores $p$}, ylabel={Speedup},
+            grid=major, grid style={gray!30},
+            xmin=1, xmax=32, ymin=1, ymax=2.2,
+          ]
+          \addplot[SpringerBlue, thick, mark=square*, mark size=3pt]
+            coordinates {(1,1)(2,1.33)(4,1.60)(8,1.78)(16,1.88)(32,1.94)};
+          \addlegendentry{Amdahl (s=0.5)};
+          \addplot[AccentOrange, dashed]
+            coordinates {(1,1)(8,8)}; \addlegendentry{Ideal};
+        \end{axis}
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \textbf{Streaming integration:}
+      \begin{itemize}
+        \item Accumulation step: $O(1)$/event online
+        \item Kafka / Kinesis: events processed
+          as they arrive
+        \item No log materialization needed
+        \item DFG finalization on demand
+      \end{itemize}
+      \vskip0.5em
+      \begin{alertblock}{Future work}
+        \texttt{dask}-based parallel extraction\\
+        Kafka source connector\\
+        GPU-accelerated Timsort (CuPy)
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 16 ------
+\begin{frame}{Deployment Matrix}
+  \begin{center}
+    \begin{tabular}{lcccc}
+      \toprule
+      \textbf{Scenario} & \textbf{Events} & \textbf{Tool} & \textbf{Memory} & \textbf{Tier} \\
+      \midrule
+      Classroom laptop     & $<$10K   & ERP-PM & $<$17~MB  & Any  \\
+      SME nightly batch    & 100K     & ERP-PM & $\sim$84~MB & 4~GB \\
+      Enterprise batch     & 1M       & ERP-PM & $\sim$840~MB & 4~GB \\
+      Large enterprise     & 10M      & ERP-PM & $\sim$8.4~GB & 16~GB \\
+      \alert{Hyperscale}   & \alert{50M} & \alert{ERP-PM} & \alert{$\sim$42~GB} & \alert{64~GB} \\
+      \alert{pm4py equiv.} & \alert{50M} & \alert{pm4py}  & \alert{$\sim$64.5~GB} & \alert{128~GB $\dagger$} \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+
+  \vskip0.5em
+  \textbf{HPC node fit:} ERP-PM 50M batch fits within a single 64~GB HPC compute
+  node. pm4py requires 128~GB.
+
+  \vskip0.3em
+  \textbf{Parallelism for HPC:} 8-table P2P → 8-way parallel extraction
+  → predicted $\sim$4$\times$ speedup → nightly 50M-event job completes in
+  $\sim$3.5 hours instead of $\sim$14 hours.
+\end{frame}
+
+% ============================================================
+\section{Conclusions}
+% ============================================================
+
+% ------ SLIDE 17 ------
+\begin{frame}{Summary of Results}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Theoretical contributions}
+        \begin{itemize}
+          \item \textbf{Theorem 1:} Pipeline time = $O(n\log n)$
+          \item \textbf{Theorem 2:} Pipeline space = $O(n)$
+          \item DFG construction: $O(n)$ amortized,\\
+            $O(1)$/event streaming-ready
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{alertblock}{Empirical contributions}
+        \begin{itemize}
+          \item \textbf{1.7$\times$} higher throughput vs pm4py (8K--80K events)
+          \item Empirical slope: $1.014 \pm 0.022$ (linear, 1000$\times$ range)
+          \item Fitness gap only 1.0\%; precision = 1.000 for both
+          \item 37.7\% preprocessing code reduction (avg)
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+
+  \vskip0.5em
+  \begin{center}
+    \begin{tikzpicture}
+      \node[
+        draw=AccentGreen, fill=AccentGreen!10, rounded corners=5pt,
+        text width=11cm, align=center, inner sep=0.4cm
+      ] {
+        \large\bfseries\color{SpringerDark}
+        ERP-ProcessMiner provides \alert{provably linear} preprocessing
+        with \alert{1.7$\times$ higher throughput} and \alert{37.7\% code reduction},
+        enabling cloud-native ERP analytics at enterprise scale.
+      };
+    \end{tikzpicture}
+  \end{center}
+\end{frame}
+
+% ------ SLIDE 18 ------
+\begin{frame}{Future Work}
+  \begin{columns}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Algorithmic}
+        \begin{itemize}
+          \item Parallel DFG kernel\\(\texttt{multiprocessing})
+          \item GPU-accelerated sort\\(CuPy)
+          \item Incremental DFG updates\\for streaming
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Validation}
+        \begin{itemize}
+          \item Real SAP / Oracle\\exports (in progress)
+          \item BPI Challenge 2019\\(P2P) dataset
+          \item Multi-site case study\\(Kazakhstan industry)
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.32\textwidth}
+      \begin{block}{Integration}
+        \begin{itemize}
+          \item Kafka connector for\\real-time DFG updates
+          \item Dask distributed\\pipeline
+          \item Object-centric\\event log support
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+
+  \vskip0.8em
+  \begin{center}
+    \textbf{Seeking:} Industrial collaborators with SAP/Oracle exports\\
+    for validation study. Contact: \texttt{a.ospanov@astanait.edu.kz}
+  \end{center}
+\end{frame}
+
+% ------ SLIDE 19 ------
+\begin{frame}{Availability}
+  \begin{columns}
+    \begin{column}{0.50\textwidth}
+      \begin{itemize}
+        \item \textbf{GitHub:}\\
+          \url{github.com/TerexSpace/erp-process-mining-tkit}
+        \item \textbf{Zenodo DOI:}\\
+          \texttt{10.5281/zenodo.17739837}
+        \item \textbf{Install:}\\
+          \texttt{pip install erp-processminer}
+        \item \textbf{License:} MIT
+        \item \textbf{Python:} 3.11+
+        \item \textbf{Dependencies:}\\
+          pandas, numpy, networkx, graphviz
+        \item \textbf{Journal submission:}\\
+          \emph{Journal of Supercomputing} (Springer)\\
+          Under review
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{tikzpicture}
+        \node[draw=SpringerBlue, fill=LightBg, rounded corners=5pt,
+              text width=5.5cm, inner sep=0.5cm] {
+          \centering
+          \texttt{\$ pip install erp-processminer}\\[0.5em]
+          \texttt{from erp\_processminer.io\_erp}\\
+          \texttt{import mappings}\\[0.3em]
+          \texttt{log = mappings.apply\_mapping(}\\
+          \texttt{\quad[df1, df2], config)}\\[0.3em]
+          \texttt{dfg, start, end =}\\
+          \texttt{\quad discover\_dfg(log)}
+        };
+      \end{tikzpicture}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ------ SLIDE 20: THANK YOU ------
+\begin{frame}[plain]
+  \begin{center}
+    \vspace{1cm}
+    {\Huge\bfseries\color{SpringerDark} Thank You!}\\[1em]
+    {\large Questions?}\\[1.5em]
+    \begin{tikzpicture}
+      \node[draw=SpringerBlue, fill=LightBg, rounded corners=8pt,
+            text width=10cm, inner sep=0.7cm, align=center] {
+        \large\textbf{ERP-ProcessMiner}\\[0.5em]
+        $O(n\log n)$ pipeline \quad$\cdot$\quad 37.7\% LOC reduction\\
+        1.7$\times$ throughput vs pm4py \quad·\quad MIT license\\[0.8em]
+        \texttt{github.com/TerexSpace/erp-process-mining-tkit}\\
+        \texttt{doi: 10.5281/zenodo.17739837}\\[0.5em]
+        \textcolor{gray}{\textbf{A.~Ospanov}$^{1,2}$, \textbf{P.~Alonso-Jord\'{a}}$^3$, \textbf{A.~Zhumadillayeva}$^2$}\\[0.2ex]
+        \texttt{a.ospanov@astanait.edu.kz}\\
+        ORCID: 0009-0004-3834-130X
+      };
+    \end{tikzpicture}\\[1em]
+    {\footnotesize\color{gray}
+      \emph{Journal of Supercomputing} (Springer) --- under review\\
+      HPC Spain 2026 --- July 2--9, 2026
+    }
+  \end{center}
+\end{frame}
+
+% ============================================================
+% BACKUP SLIDES
+% ============================================================
+\appendix
+
+\begin{frame}[noframenumbering]{Backup: Full Throughput Table}
+  \begin{center}
+    \begin{tabular}{lrrrr}
+      \toprule
+      \textbf{Events} & \textbf{ERP-PM (ev/s)} & \textbf{pm4py (ev/s)} &
+      \textbf{Ratio} & \textbf{ERP-PM (s)} \\
+      \midrule
+      100    & 3,226 & 3,030 & $1.06\times$ & 0.031 \\
+      500    & 3,597 & 3,448 & $1.04\times$ & 0.139 \\
+      1,000  & 3,300 & 3,534 & $0.93\times$ & 0.303 \\
+      5,000  & 3,474 & 3,495 & $0.99\times$ & 1.439 \\
+      10,000 & 3,521 & 2,816 & $1.25\times$ & 2.840 \\
+      50,000 & 3,546 & 2,518 & $\mathbf{1.41}\times$ & 14.10  \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
+  \textit{Mean of 10 runs per scale. 95\% CI width $<$3\% of mean.}
+\end{frame}
+
+\begin{frame}[noframenumbering]{Backup: Token-Based Replay Fitness Formula}
+  The token-based replay fitness for a single trace $\sigma$ is:
+  $$f(\sigma) = \frac{1}{2}\left(1 - \frac{m}{c}\right) + \frac{1}{2}\left(1 - \frac{r}{p}\right)$$
+  where:
+  \begin{itemize}
+    \item $m$ = missing tokens (activities that cannot fire)
+    \item $c$ = consumed tokens in a perfect replay
+    \item $r$ = remaining tokens after trace completion
+    \item $p$ = produced tokens in a perfect replay
+  \end{itemize}
+  Log-level fitness: $F(\mathcal{L}) = \frac{1}{|\mathcal{L}|}\sum_{\sigma \in \mathcal{L}} f(\sigma)$
+\end{frame}
+
+\end{document}

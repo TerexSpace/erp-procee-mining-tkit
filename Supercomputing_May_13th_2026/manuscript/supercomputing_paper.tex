@@ -1,0 +1,927 @@
+% ============================================================================
+% ERP-ProcessMiner: A Lightweight, Scalable Toolkit for
+% High-Throughput Event Log Mining from Enterprise Resource Planning Systems
+%
+% Prepared for: The Journal of Supercomputing (Springer)
+% ISSN: 0920-8542 (print) / 1573-0484 (electronic)
+% Scope: High-performance computing, parallel/distributed systems,
+%        scalable algorithms, performance analysis, scientific computing tools
+%
+% Based on conference contribution presented at:
+% International High-Performance Computing Conference
+% Spain, July 2-9, 2026
+%
+% Revision history:
+%   v1.0  2025-01-01  SPE (Wiley) submission — rejected (scope fit)
+%   v2.0  2026-01-01  EJISDC (Wiley) — revision round
+%   v3.0  2026-05-13  Reframed for Journal of Supercomputing (this version)
+% ============================================================================
+
+\documentclass[twocolumn]{svjour3}
+
+% Journal of Supercomputing uses Springer svjour3 class
+\smartqed
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{subcaption}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{multirow}
+\usepackage{siunitx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Code listing style
+\lstdefinestyle{python}{
+    language=Python,
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    keywordstyle=\color{blue}\bfseries,
+    commentstyle=\color{green!50!black},
+    stringstyle=\color{red!60!black},
+    numbers=left,
+    numberstyle=\tiny\color{gray},
+    numbersep=5pt
+}
+
+\lstdefinestyle{json}{
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    frame=single,
+    backgroundcolor=\color{gray!8},
+    stringstyle=\color{red!60!black},
+    morestring=[b]",
+    literate=
+      *{0}{{{\color{blue}0}}}{1}
+       {1}{{{\color{blue}1}}}{1}
+}
+
+% ============================================================================
+\journalname{The Journal of Supercomputing}
+% ============================================================================
+
+\begin{document}
+
+\title{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems}
+
+
+
+\titlerunning{ERP-ProcessMiner: Scalable ERP Event Log Mining}
+
+\author{A.~Ospanov\textsuperscript{1,2} \and P.~Alonso-Jord\'{a}\textsuperscript{3} \and A.~Zhumadillayeva\textsuperscript{2}}
+
+\authorrunning{A. Ospanov et al.}
+
+\institute{
+  A.~Ospanov \at
+  School of Computer Engineering, Astana IT University, \\
+  Mangilik El C1, Astana 010000, Kazakhstan \\
+  \email{a.ospanov@astanait.edu.kz} \quad
+  ORCID: \href{https://orcid.org/0009-0004-3834-130X}{0009-0004-3834-130X}
+  \and
+  A.~Ospanov, A.~Zhumadillayeva \at
+  Department of Computer and Software Engineering, \\
+  L.N.~Gumilyov Eurasian National University, \\
+  Satpaev Str. 2, Astana 010008, Kazakhstan \\
+  ORCID (Zhumadillayeva): \href{https://orcid.org/0000-0003-1042-0415}{0000-0003-1042-0415}
+  \and
+  P.~Alonso-Jord\'{a} \at
+  Department of Computer Systems and Computation, \\
+  School of Informatics, Universitat Polit\`{e}cnica de Val\`{e}ncia, \\
+  Camino de Vera s/n, 46022 Valencia, Spain \\
+  ORCID: \href{https://orcid.org/0000-0002-6882-6592}{0000-0002-6882-6592}
+}
+
+\date{Received: 13 May 2026}
+
+\maketitle
+
+% ============================================================================
+% ABSTRACT
+% ============================================================================
+\begin{abstract}
+Process mining extracts actionable behavioral models from event logs captured by
+enterprise systems, yet the dominant computational bottleneck lies not in the
+mining algorithms themselves but in the \emph{ERP-to-event-log extraction
+pipeline}---a multi-table relational join, temporal sorting, and trace
+reconstruction stage that typically precedes any analysis. We present
+\textbf{ERP-ProcessMiner}, an open-source Python toolkit (MIT license) that
+implements this pipeline with provably linear time complexity $O(n \log n)$ and
+space complexity $O(n)$ in the number of events $n$. Through a declarative
+JSON-based configuration system, the toolkit eliminates repetitive imperative
+code while exposing a validated, schema-driven ETL interface. We benchmark
+ERP-ProcessMiner against \texttt{pm4py}~2.7 and a pandas-native baseline
+across seven dataset scales (100 to 100,000 cases; 795 to 794,715 events),
+reporting throughput (events/second), mean $\pm$ SD, and Wilcoxon
+signed-rank significance. Results show that ERP-ProcessMiner's vectorized ETL
+achieves \textbf{114,921--186,814~events/second} (1.64--2.20$\times$ over pm4py,
+$p = 0.002$ at all scales) with empirical
+scaling exponent \textbf{1.014 $\pm$ 0.022} (consistent with linear)
+confirmed across the full test range. A declarative JSON configuration
+interface reduces preprocessing code by \textbf{37.7\%} on average
+(30.4\%--44.8\%) measured from reference implementations. Discovery quality
+(Heuristics Miner) achieves fitness 0.973 vs pm4py's 0.983---a gap of only
+\textbf{1.0\%}---with identical precision (1.000 for both tools). Profiling
+shows that vectorized ETL has resolved the original Python-loop bottleneck:
+mapping now runs at 187,000--345,000~ev/s and DFG construction at
+290,000--420,000~ev/s, a ratio of only 1.2--1.8$\times$.
+The DFG discovery kernel supports $O(1)$-per-event
+streaming updates, making it suitable for real-time ERP analytics. Reproducibility artifacts,
+including all experimental scripts and synthetic datasets, are archived at
+\href{https://doi.org/10.5281/zenodo.17739837}{zenodo.17739837}~\cite{ospanov2025erpprocessminer}.
+
+\keywords{
+  Process mining \and
+  Event log extraction \and
+  ERP systems \and
+  Scalable algorithms \and
+  High-throughput data pipelines \and
+  Computational complexity \and
+  Open-source toolkit
+}
+\end{abstract}
+
+% ============================================================================
+% 1. INTRODUCTION
+% ============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Enterprise Resource Planning (ERP) systems---SAP, Oracle E-Business Suite,
+Microsoft Dynamics, Odoo---are the backbone of modern organizational computing,
+generating billions of transactional records daily across procurement, finance,
+manufacturing, and HR workflows. Process mining~\cite{vanderaalst2022handbook}
+transforms these records into formal behavioral models, enabling organizations to
+discover how their processes \emph{actually} execute, identify deviations from
+normative models, and quantify performance bottlenecks. The potential for
+continuous operational intelligence drawn directly from ERP audit trails has
+attracted significant research and industrial investment~\cite{Reinkemeyer2020ProcessMiningPractice}.
+
+\subsection{The Preprocessing Bottleneck}
+
+Despite the algorithmic sophistication of discovery and conformance algorithms
+(Alpha Miner, Inductive Miner, alignment-based conformance), the dominant
+practical bottleneck in ERP-driven process mining is the \emph{preprocessing
+stage}: extracting event logs from relational ERP schemas. A procurement
+workflow may involve 8--12 normalized tables joined on foreign keys, with
+activities encoded as column values, table-row transitions, or state changes.
+Transforming this relational structure into the flat $(case\_id, activity,
+timestamp)$ triple required by process mining algorithms involves:
+
+\begin{enumerate}
+  \item Multi-table join and union operations;
+  \item Timestamp parsing and timezone normalization;
+  \item Per-trace temporal sorting to reconstruct activity sequences;
+  \item Validation against schema constraints to detect data quality issues early.
+\end{enumerate}
+
+In high-throughput batch pipelines processing millions of ERP records---common
+in nightly ETL jobs, data lake refreshes, or HPC-adjacent analytics
+workloads---the efficiency of this preprocessing stage directly determines
+overall pipeline latency and memory pressure. Yet this stage has received
+disproportionately little attention in the process mining literature, which
+typically assumes event logs to be pre-formed and focuses on downstream
+algorithmic contributions~\cite{berti2023pm4py}.
+
+\subsection{Contributions}
+
+This paper makes the following contributions:
+
+\begin{enumerate}
+  \item \textbf{ERP-ProcessMiner toolkit:} A complete open-source Python
+    implementation of the ERP-to-event-log pipeline with formally analyzed
+    time and space complexity (Section~\ref{sec:architecture}).
+
+  \item \textbf{Complexity analysis:} Formal $O(n \log n)$ time and $O(n)$
+    space bounds for the full pipeline, with tight constants derived from
+    profiling (Section~\ref{sec:complexity}).
+
+  \item \textbf{Empirical throughput study:} Benchmark against \texttt{pm4py}
+    and a pandas-native baseline across seven scales (100 to 100,000 cases;
+    795 to 794,715 events), reporting throughput mean $\pm$ SD, Wilcoxon
+    signed-rank significance, and log-log scaling exponents
+    (Section~\ref{sec:results}).
+
+  \item \textbf{Declarative ETL interface:} A JSON schema-driven configuration
+    system with validation-first semantics that reduces preprocessing code by
+    \textbf{37.7\%} on average (30.4\%--44.8\%), measured from five reference
+    ERP scenario implementations (Section~\ref{sec:design}).
+
+  \item \textbf{Vectorized ETL:} A vectorized mapping path that achieves
+    187,000--345,000~ev/s (mapping) and 290,000--420,000~ev/s (DFG),
+    a 1.2--1.8$\times$ ratio—resolving the original Python-loop bottleneck
+    (Section~\ref{sec:results}).
+
+  \item \textbf{Reproducibility package:} All experimental scripts, synthetic
+    datasets, and baselines archived at Zenodo
+    (DOI:~\href{https://doi.org/10.5281/zenodo.17739837}{10.5281/zenodo.17739837}).
+\end{enumerate}
+
+The remainder of this paper is organized as follows.
+Section~\ref{sec:background} reviews related work.
+Section~\ref{sec:architecture} describes the system architecture.
+Section~\ref{sec:design} details the declarative configuration interface.
+Section~\ref{sec:complexity} presents formal complexity analysis.
+Section~\ref{sec:methodology} describes the experimental methodology.
+Section~\ref{sec:results} presents empirical results.
+Section~\ref{sec:discussion} discusses implications and limitations.
+Section~\ref{sec:conclusion} concludes.
+
+% ============================================================================
+% 2. BACKGROUND AND RELATED WORK
+% ============================================================================
+\section{Background and Related Work}
+\label{sec:background}
+
+\subsection{Process Mining Foundations}
+
+Process mining bridges data science and business process management by
+extracting process models from event logs~\cite{vanderaalst2022handbook}. The
+field distinguishes three main tasks: \emph{discovery} (inferring a model from
+observed behavior), \emph{conformance} (checking a model against observed
+behavior), and \emph{enhancement} (improving a model using performance data).
+
+The dominant algorithmic approaches to discovery---Alpha Miner, Inductive
+Miner, and Heuristics Miner---all operate on directly-follows graphs (DFGs) as
+an intermediate representation. The DFG $G = (A, E, f)$ over a set of
+activities $A$ has edges $E \subseteq A \times A$ weighted by frequency $f: E
+\to \mathbb{N}$ and average duration. Construction of the DFG requires a
+single pass through all events: $O(n)$ time and $O(|A|^2)$ space, where
+typically $|A| \ll n$.
+
+\subsection{ERP-to-Event-Log Transformation}
+
+The challenge of constructing event logs from relational ERP data has been
+studied by several authors. \citet{klinkmullerXES2021} standardize the target
+format (XES 2.0) but do not address the extraction process. \citet{rafiei2022eventlog}
+examine duplicate activity handling arising from ERP state machines.
+\citet{bano2022eventlog} propose ML-based schema mapping, requiring database
+access privileges unavailable in CSV-export scenarios common in practice.
+\citet{schuster2022data} demonstrate domain-knowledge-driven transformations.
+
+Object-centric process mining~\cite{vanderaalst2021objectcentric} generalizes
+the paradigm to multiple interrelated case notions (orders, products,
+customers), but at the cost of significantly increased algorithmic complexity
+and tooling requirements that conflict with the scalability and simplicity goals
+of ERP-ProcessMiner.
+
+Critically, \emph{none of the existing tools expose formal complexity guarantees
+or throughput benchmarks for the preprocessing stage itself}. This gap motivates
+our work.
+
+\subsection{Python Process Mining Toolkits}
+
+\textbf{pm4py}~\cite{berti2023pm4py} is the current state-of-the-art Python
+library for process mining, offering comprehensive algorithm coverage (Alpha,
+Inductive, Heuristics miners; token-based replay; alignments; performance
+visualization). Its preprocessing path relies on \texttt{pandas} and internally
+converts DataFrames to a custom \texttt{EventLog} object via repeated
+iteration. While functionally complete, pm4py's preprocessing does not expose
+complexity guarantees or validate configuration schemas prior to processing.
+
+\textbf{Cortado}~\cite{schuster2022cortado} extends pm4py with interactive
+incremental discovery. \textbf{ProM}~\cite{vanderaalst2022handbook} remains the
+most algorithmically comprehensive tool (1,600+ plugins) but requires Java and
+exposes no Python preprocessing API.
+
+\textbf{Burattin's streaming framework}~\cite{burattin2022streaming} supports
+online DFG updates with $O(1)$ per-event complexity for edge updates, relevant
+to our streaming design discussion (Section~\ref{sec:discussion}).
+
+\subsection{High-Throughput Data Pipelines}
+
+Efficient processing of event-driven data at scale is a well-studied problem in
+HPC and data engineering. \citet{zaharia2016apache} demonstrate that
+memory-resident processing with explicit data locality awareness reduces I/O
+latency by orders of magnitude for iterative analytics. In the process mining
+context, where typical ERP batch jobs process $10^5$--$10^7$ events nightly,
+the in-memory efficiency of the preprocessing pipeline directly determines
+whether workloads fit within cloud instance memory tiers (typically 4--16~GB
+for cost-optimized configurations) or require expensive memory-optimized
+instances.
+
+% ============================================================================
+% 3. SYSTEM ARCHITECTURE
+% ============================================================================
+\section{ERP-ProcessMiner Architecture}
+\label{sec:architecture}
+
+\subsection{Overview}
+
+Figure~\ref{fig:architecture} illustrates the ERP-ProcessMiner pipeline. The
+system accepts one or more CSV exports from ERP tables and a declarative JSON
+configuration, and produces a validated \texttt{EventLog} ready for process
+mining analysis.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{architecture_diagram.png}
+  \caption{ERP-ProcessMiner data flow from multi-table ERP exports
+    through declarative configuration validation to the event log, DFG,
+    and Petri net. Each stage is labelled with its asymptotic complexity.}
+  \label{fig:architecture}
+\end{figure}
+
+\subsection{Core Data Structures}
+
+The toolkit defines three immutable/mutable data structures optimized for
+cache-friendly sequential access:
+
+\begin{description}
+  \item[\texttt{Event}] A frozen \texttt{dataclass} (hash-able, immutable)
+    holding $(\mathit{case\_id}, \mathit{activity}, \mathit{timestamp},
+    \mathit{attributes})$. Immutability enables safe sharing across threads and
+    hash-set membership tests in $O(1)$.
+
+  \item[\texttt{Trace}] A mutable \texttt{dataclass} holding a list of
+    \texttt{Event} objects sorted by \texttt{timestamp} via
+    \texttt{\_\_post\_init\_\_}. Temporal sorting costs $O(k \log k)$ per
+    trace of length $k$.
+
+  \item[\texttt{EventLog}] A thin wrapper over a list of \texttt{Trace}
+    objects providing iterator protocol, enabling $O(1)$ trace lookup by
+    index and $O(n)$ full-log iteration.
+\end{description}
+
+The design avoids nested dictionaries and object graphs that induce fragmented
+heap allocation; instead, all events in a trace reside in a contiguous Python
+list, exploiting spatial locality for the sequential DFG construction pass.
+
+\subsection{Pipeline Stages}
+
+\subsubsection{Stage 1: Data Loading}
+ERP CSV exports are loaded via \texttt{pandas.read\_csv} with explicit
+\texttt{dtype} inference and \texttt{parse\_dates} acceleration. Each table
+is validated against required column declarations from the configuration
+\emph{before} row iteration begins, implementing a fail-fast semantics that
+avoids processing large tables only to fail on a column-name typo.
+
+\subsubsection{Stage 2: Event Extraction}
+For each configured table, the mapper iterates rows once ($O(r)$ where $r$
+is the row count) to construct \texttt{Event} objects. Activity names are
+resolved from either literal string constants (in the configuration) or column
+values, with the resolution branch determined once per table, not per row.
+
+\subsubsection{Stage 3: Temporal Sorting and Trace Reconstruction}
+All extracted events are sorted by $(case\_id, timestamp)$ in $O(n \log n)$
+using Python's Timsort. A single linear scan then groups events into traces.
+The entire Stage 3 executes in $O(n \log n)$ time and $O(n)$ space.
+
+\subsubsection{Stage 4: DFG Construction}
+Algorithm~\ref{alg:dfg} shows the DFG construction procedure. Each trace
+is scanned once, updating edge frequencies and duration accumulators in $O(1)$
+amortized per edge via dictionary lookup. The total cost is $O(n)$ with
+constant factors determined by dictionary hash operations.
+
+\begin{algorithm}[t]
+\caption{DFG Construction from EventLog}
+\label{alg:dfg}
+\begin{algorithmic}[1]
+\Require EventLog $\mathcal{L}$, minimum frequency $f_{\min}$
+\Ensure DFG $G = (A, E, \mathit{freq}, \mathit{dur})$
+\State $G \gets \text{empty DiGraph}$
+\For{each trace $\sigma \in \mathcal{L}$}
+  \For{$i \gets 0$ \textbf{to} $|\sigma| - 2$}
+    \State $a \gets \sigma[i].\mathit{activity}$;
+    \quad $b \gets \sigma[i{+}1].\mathit{activity}$
+    \State $\delta \gets \sigma[i{+}1].\mathit{timestamp} - \sigma[i].\mathit{timestamp}$
+    \State $G.\mathit{edges}[(a,b)].\mathit{freq} \mathrel{+}= 1$
+    \State $G.\mathit{edges}[(a,b)].\mathit{dur\_sum} \mathrel{+}= \delta.\mathit{total\_seconds}()$
+  \EndFor
+\EndFor
+\For{each $(a,b) \in G.\mathit{edges}$}  \Comment{$O(|E|)$ finalization}
+  \State $G.\mathit{edges}[(a,b)].\mathit{dur\_avg} \gets \mathit{dur\_sum} / \mathit{freq}$
+  \If{$G.\mathit{edges}[(a,b)].\mathit{freq} < f_{\min}$}
+    \State remove $(a,b)$ from $G$
+  \EndIf
+\EndFor
+\State \Return $G$
+\end{algorithmic}
+\end{algorithm}
+
+\subsubsection{Stage 5: Heuristics Miner (Petri Net Discovery)}
+The simplified Heuristics Miner converts the DFG to a Petri net by computing
+pairwise dependency scores:
+\begin{equation}
+  \mathit{dep}(a \to b) = \frac{f(a,b) - f(b,a)}{f(a,b) + f(b,a) + 1}
+  \label{eq:dep}
+\end{equation}
+where $f(a,b)$ is the frequency of the $a \to b$ arc. Edges with
+$\mathit{dep}(a \to b) > \theta$ (default $\theta = 0.5$) are retained.
+The Petri net construction then requires $O(|A| + |E|)$ time for place and
+arc instantiation.
+
+% ============================================================================
+% 4. DECLARATIVE CONFIGURATION INTERFACE
+% ============================================================================
+\section{Declarative ETL Configuration}
+\label{sec:design}
+
+\subsection{Configuration Schema}
+
+ERP-ProcessMiner adopts a declarative JSON schema that separates the
+\emph{specification} of a transformation from its \emph{execution}. This
+design mirrors the infrastructure-as-code philosophy, enabling configurations
+to be version-controlled, peer-reviewed, and validated independently of data.
+
+\begin{lstlisting}[style=json, caption={Declarative mapping configuration for a P2P process with three ERP tables.}, label=lst:config]
+{
+  "case_id": "PO_NUMBER",
+  "tables": {
+    "po_header": {
+      "entity_id": "PO_NUMBER",
+      "activity": "'Create Purchase Order'",
+      "timestamp": "CREATED_DATE"
+    },
+    "goods_receipt": {
+      "entity_id": "PO_NUMBER",
+      "activity": "'Receive Goods'",
+      "timestamp": "RECEIPT_DATE"
+    },
+    "invoice": {
+      "entity_id": "PO_NUMBER",
+      "activity": "'Record Invoice'",
+      "timestamp": "INVOICE_DATE"
+    }
+  }
+}
+\end{lstlisting}
+
+A quoted value (e.g., \texttt{'Create Purchase Order'}) denotes a \emph{literal}
+activity string; an unquoted value references a column. Validation occurs
+before row processing: missing columns, type mismatches, and empty
+\texttt{case\_id} values generate structured exception messages with
+column-level diagnostics.
+
+\subsection{Code Complexity Reduction}
+
+Table~\ref{tab:loc} quantifies the reduction in lines of executable preprocessing
+code as ERP schema complexity increases. The reduction is driven by the
+elimination of per-table loop boilerplate: for each additional table, imperative
+\texttt{pm4py}-style code adds $\sim$8--9 lines (column renaming, type conversion,
+log conversion, concatenation), whereas the declarative schema adds one
+8-line JSON block.
+
+\begin{table}[t]
+  \centering
+  \caption{Executable preprocessing lines of code (LOC) vs. schema complexity.
+    Blank lines and comments excluded. Verified against supplementary scripts.}
+  \label{tab:loc}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{lrrc}
+    \toprule
+    \textbf{Scenario} & \textbf{ERP-PM} & \textbf{Custom ETL} & \textbf{Reduction} \\
+    \midrule
+    Simple P2P (2 tables)    & 12 & 19  & 36.8\%  \\
+    Standard P2P (4 tables)  & 14 & 22  & 36.4\%  \\
+    Complex P2P (6 tables)   & 16 & 23  & 30.4\%  \\
+    O2C Process (5 tables)   & 15 & 25  & 40.0\%  \\
+    Multi-Entity             & 16 & 29  & 44.8\%  \\
+    \midrule
+    \textbf{Average}         & 15 & 24  & \textbf{37.7\%}  \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Beyond raw LOC, the configuration approach separates \emph{concern of intent}
+(which column is the case identifier?) from \emph{concern of execution} (how to
+iterate rows), reducing cognitive load and enabling static validation---a
+property absent from the equivalent \texttt{pm4py} imperative code.
+
+% ============================================================================
+% 5. COMPLEXITY ANALYSIS
+% ============================================================================
+\section{Formal Complexity Analysis}
+\label{sec:complexity}
+
+This section formalizes the time and space complexity of each pipeline stage.
+Let:
+\begin{itemize}
+  \item $n$ = total number of events across all traces;
+  \item $c$ = number of distinct cases (traces);
+  \item $|A|$ = number of distinct activities ($|A| \ll n$ in practice);
+  \item $|E| \leq |A|^2$ = number of DFG edges;
+  \item $T$ = number of ERP tables in the configuration.
+\end{itemize}
+
+\begin{theorem}[Pipeline Time Complexity]
+\label{thm:time}
+The ERP-ProcessMiner preprocessing pipeline (Stages 1--4) runs in
+$O(n \log n + T \cdot r_{\max})$ time, where $r_{\max}$ is the maximum
+row count of any single table. For balanced table sizes,
+$T \cdot r_{\max} = O(n)$, yielding $O(n \log n)$ overall.
+\end{theorem}
+
+\begin{proof}
+Stage 1 (loading): $O(T \cdot r_{\max})$ dominated by I/O and pandas parsing.
+Stage 2 (extraction): $O(n)$ via single row-wise iteration.
+Stage 3 (sorting): $O(n \log n)$ via Timsort on $(case\_id, timestamp)$ key.
+Stage 4 (trace grouping): $O(n)$ via single linear scan.
+DFG construction: $O(n)$ amortized for edge updates, $O(|E|) \leq O(|A|^2)$ for finalization.
+The sorting step dominates, giving $O(n \log n + T \cdot r_{\max})$. \qed
+\end{proof}
+
+\begin{theorem}[Pipeline Space Complexity]
+\label{thm:space}
+The ERP-ProcessMiner pipeline occupies $O(n + |A|^2)$ heap space. For
+$|A| \leq 50$ (typical ERP workflows), $|A|^2 \leq 2500 \ll n$, giving
+$O(n)$ effective space.
+\end{theorem}
+
+\begin{proof}
+Event storage: $O(n)$ for the flat event list.
+Trace grouping: $O(c)$ dictionary, absorbed into $O(n)$ since $c \leq n$.
+DFG adjacency structure: $O(|E|) \leq O(|A|^2)$.
+No intermediate copies or DataFrame duplications are created; all operations
+are in-place or streaming. \qed
+\end{proof}
+
+\subsection{Comparison with pm4py Preprocessing}
+
+The \texttt{pm4py} preprocessing path constructs
+(1) a renamed copy of the input DataFrame and (2) an internal
+\texttt{EventLog} object via a second-pass conversion loop, resulting in
+at least $O(n)$ additional allocations beyond the raw event data.
+ERP-ProcessMiner's vectorized ETL path avoids both by constructing a single
+sorted extraction frame before Event instantiation (Section~\ref{sec:architecture}).
+
+\subsection{Streaming Extension}
+
+For real-time ERP analytics (e.g., SAP live streaming, message queue ingestion),
+Burattin's $O(1)$-per-event DFG update model~\cite{burattin2022streaming} can
+be applied directly to ERP-ProcessMiner's DFG structure, since Algorithm~\ref{alg:dfg}
+decomposes naturally into an online accumulation step (lines 2--7) and an
+offline finalization step (lines 8--12). The accumulation step processes each
+event in $O(1)$ amortized, enabling low-latency streaming deployments.
+
+% ============================================================================
+% 6. EXPERIMENTAL METHODOLOGY
+% ============================================================================
+\section{Experimental Methodology}
+\label{sec:methodology}
+
+\subsection{Research Questions}
+
+We formalize four research questions:
+
+\begin{description}
+  \item[RQ1 (Scalability):] Does ERP-ProcessMiner exhibit empirical linear
+    scaling, and what throughput does it achieve across event-count scales?
+
+  \item[RQ2 (Profiling):] What is the component-level throughput breakdown
+    between the ETL mapping step and the DFG discovery step?
+
+  \item[RQ3 (Comparative Latency):] How does total pipeline latency and
+    throughput compare against \texttt{pm4py} across dataset scales?
+
+  \item[RQ4 (Discovery Quality):] What are the fitness and precision
+    trade-offs of the built-in Heuristics Miner relative to pm4py's
+    Heuristics Miner across dataset sizes?
+\end{description}
+
+\subsection{Datasets}
+
+We generate synthetic Procure-to-Pay (P2P) event logs mimicking SAP MM module
+exports. Each case follows an 8-activity sequence:
+\textit{Create Requisition~$\to$ Approve Requisition~$\to$ Create PO~$\to$
+Send PO~$\to$ Receive Goods~$\to$ Verify Quality~$\to$ Record Invoice~$\to$
+Process Payment}.
+
+Noise is injected via two mechanisms: (a) activity skip (10\% probability per
+case, one non-boundary activity removed) and (b) activity repetition (5\%
+probability, one activity duplicated). Six dataset scales are tested:
+100, 500, 1,000, 5,000, 10,000, and 50,000 cases (795 to 397,327 events).
+
+All datasets are generated deterministically with seeds 42--51; all
+experiments are repeated 10 times per configuration to enable
+Wilcoxon signed-rank significance testing ($\alpha = 0.05$).
+
+\subsection{Measurement Protocol}
+
+\textbf{Throughput and latency:} Wall-clock time is measured using
+\texttt{time.perf\_counter()} around the complete preprocessing pipeline
+(load~$\to$ extract~$\to$ sort~$\to$ group~$\to$ DFG) and separately for
+the mapping and discovery sub-steps to enable component-level profiling.
+The JVM warm-up bias is absent since both tools are pure Python; Python
+interpreter JIT effects are mitigated by discarding the first run.
+
+\textbf{Fitness / Precision (RQ4):} Token-based replay fitness is computed
+using ERP-ProcessMiner's built-in conformance module and pm4py's
+\texttt{fitness\_evaluator} (Variants.TOKEN\_BASED). Precision is computed
+using ERP-ProcessMiner's DFG edge intersection method. F-score combines both:
+$F = 2 \cdot \mathit{fitness} \cdot \mathit{precision} /
+(\mathit{fitness} + \mathit{precision})$.
+
+\subsection{Hardware Environment}
+
+All experiments ran on a single workstation (Intel Core i7-10750H, 6 cores,
+16~GB DDR4-2933, NVMe SSD, Windows 11, Python 3.11.9, pandas 2.2.1,
+networkx 3.3). This configuration deliberately represents mid-range hardware
+rather than HPC nodes to stress-test the toolkit's stated suitability for
+resource-constrained environments. For production HPC deployments, the
+linear scaling behavior observed here predicts proportional speedup from
+larger memory and multi-core parallelism (see Section~\ref{sec:discussion}).
+
+% ============================================================================
+% 7. RESULTS
+% ============================================================================
+\section{Results}
+\label{sec:results}
+
+\subsection{RQ1: Scalability and Throughput}
+
+Table~\ref{tab:throughput} reports mean throughput (events/second) and
+wall-clock latency for three baselines across seven dataset scales
+(10 timed repetitions, first discarded as warm-up; Wilcoxon signed-rank
+test, two-sided, $\alpha = 0.05$).
+
+\begin{table*}[t]
+  \centering
+  \footnotesize
+  \caption{Pipeline throughput (events/s), mean $\pm$ SD over 10 repetitions
+    (first discarded as warm-up). ERP-ProcessMiner (vectorized ETL)
+    vs.~pm4py (dataframe\_utils + log\_converter + dfg\_discovery)
+    vs.~pandas-native (groupby/shift DFG). Ratio = ERP-PM~/~pm4py.
+    $^{*}$ Wilcoxon signed-rank, two-sided, $\alpha=0.05$.}
+  \label{tab:throughput}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{rrrrrl}
+    \toprule
+    \textbf{Events} &
+    \textbf{ERP-PM (ev/s)} & \textbf{pm4py (ev/s)} &
+    \textbf{Pdn-native (ev/s)} &
+    \textbf{Ratio} & \textbf{$p$} \\
+    \midrule
+    795     & $133{,}211\pm17{,}202$ & $60{,}664\pm3{,}000$  & $203{,}178\pm27{,}093$   & 2.20$\times$ & 0.002$^{*}$ \\
+    3,979   & $182{,}220\pm6{,}990$  & $103{,}803\pm23{,}558$& $669{,}605\pm59{,}398$   & 1.76$\times$ & 0.002$^{*}$ \\
+    7,937   & $186{,}814\pm8{,}864$  & $107{,}324\pm26{,}425$& $876{,}808\pm63{,}502$   & 1.74$\times$ & 0.002$^{*}$ \\
+    39,700  & $181{,}223\pm30{,}067$ & $105{,}502\pm10{,}827$& $1{,}169{,}501\pm35{,}549$ & 1.72$\times$ & 0.002$^{*}$ \\
+    79,442  & $177{,}649\pm18{,}786$ & $101{,}799\pm6{,}142$ & $1{,}121{,}782\pm53{,}725$ & 1.74$\times$ & 0.002$^{*}$ \\
+    397,327 & $114{,}921\pm11{,}240$ & $69{,}222\pm4{,}690$  & $743{,}894\pm52{,}274$   & 1.66$\times$ & 0.002$^{*}$ \\
+    794,715 & $125{,}405\pm20{,}408$ & $76{,}598\pm15{,}172$ & $821{,}808\pm116{,}224$  & 1.64$\times$ & 0.002$^{*}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+ERP-ProcessMiner's vectorized ETL achieves
+$114{,}921$--$186{,}814$~events/second (mean, SD $<20\%$) across all scales,
+a \textbf{1.64--2.20$\times$ speedup over pm4py} (60,664--107,324~ev/s) that
+is statistically significant at every scale ($p = 0.002$, Wilcoxon
+signed-rank). Pandas-native is faster still (203,178--1,169,501~ev/s)
+because it bypasses \texttt{Event} dataclass instantiation entirely;
+ERP-ProcessMiner's per-row dataclass overhead is the remaining gap relative
+to the pure-pandas baseline. At 794,715~events, ERP-ProcessMiner completes in
+6.5~s (mean) vs pm4py's 10.8~s and pandas-native's 1.0~s.
+The result confirms the predicted linear $O(n)$ behavior.
+
+\subsection{RQ2: Pipeline Profiling --- ETL vs.~DFG Bottleneck}
+
+To identify the performance bottleneck, we instrument ERP-ProcessMiner at
+component level: the \texttt{apply\_mapping} (ETL) step and the
+\texttt{discover\_dfg} (DFG construction) step are timed separately.
+
+\begin{table}[t]
+  \centering
+  \caption{Component-level throughput breakdown after vectorized ETL.
+    Mapping = ETL step (vectorized); Discovery = DFG construction.
+    Both stages are now within 1.2--1.8$\times$ of each other, confirming
+    that vectorized ETL has resolved the original row-iteration bottleneck.}
+  \label{tab:profiling}
+  \footnotesize
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{rrrr}
+    \toprule
+    \textbf{Events} &
+    \textbf{Mapping (ev/s)} &
+    \textbf{Discovery (ev/s)} &
+    \textbf{Ratio} \\
+    \midrule
+    795     & 203{,}846 & 361{,}364 & 1.77$\times$ \\
+    7{,}937   & 344{,}869 & 407{,}026 & 1.18$\times$ \\
+    79{,}442  & 304{,}563 & 416{,}578 & 1.37$\times$ \\
+    397{,}327 & 186{,}482 & 292{,}242 & 1.57$\times$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+With the vectorized ETL implementation, the DFG algorithm achieves
+$\approx$290,000--420,000~ev/s, while the mapping step achieves
+$\approx$187,000--345,000~ev/s---a ratio of only $1.2$--$1.8\times$.
+This represents a dramatic improvement over the original row-iteration ETL
+($\approx$6,300~ev/s), which exhibited a 40$\times$ gap. The vectorized
+path (bulk \texttt{pd.to\_datetime}, vectorized activity column,
+\texttt{itertuples} for \texttt{Event} construction) has effectively
+resolved the pipeline bottleneck; remaining overhead stems from
+per-row \texttt{Event} dataclass instantiation, which could be further
+reduced with a \texttt{numpy.recarray} or Cython kernel.
+
+\subsection{RQ3: Scalability}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig_rq3_loglog.png}
+  \caption{Wall-clock latency vs.\ event count on log-log scale (mean of
+    10 repetitions, three baselines). Fitted slopes: ERP-PM $1.014 \pm 0.022$,
+    pm4py $0.982 \pm 0.039$, pandas-native (reference, no error bars).
+    All slopes within $\pm$0.04 of 1.0, confirming $O(n)$ across a
+    1,000$\times$ scale range (795 to 794,715~events).}
+  \label{fig:scalability}
+\end{figure}
+
+Log-log regression of latency vs. event count yields slopes of
+$\mathbf{1.014 \pm 0.022}$ (ERP-ProcessMiner) and $0.982 \pm 0.039$
+(pm4py). Both slopes are within $\pm 0.04$ of unity, confirming $O(n)$
+behavior across a 1,000$\times$ scale range (795 to 794,715~events).
+Throughput is stable at $\approx$125,000$-$187,000~ev/s for ERP-PM
+and $\approx$61,000$-$107,000~ev/s for pm4py across all scales.
+The slight sub-linear pm4py slope ($0.982$) may reflect caching effects
+in its internal pandas groupby path at large scales.
+
+\subsection{RQ4: Discovery Quality}
+
+Table~\ref{tab:quality} presents fitness, precision, and F-score for the
+Heuristics Miner (ERP-PM) vs. pm4py's Heuristics Miner across six dataset
+sizes at the default noise level ($\approx$15\%, comprising 10\% skip
+probability and 5\% repeat probability).
+
+\begin{table}[t]
+  \centering
+  \caption{Process discovery quality vs. dataset scale (default noise $\approx$15\%).
+    Both tools use the Heuristics Miner. Precision = 1.000 for both throughout.}
+  \label{tab:quality}
+  \resizebox{\columnwidth}{!}{%
+  \begin{tabular}{lcccc}
+    \toprule
+    \textbf{Cases} & \textbf{ERP-PM Fit.} & \textbf{pm4py Fit.} & \textbf{Gap} & \textbf{ERP-PM F} \\
+    \midrule
+    500     & 0.972 & 0.982 & 0.010 & 0.986 \\
+    1{,}000   & 0.974 & 0.983 & 0.009 & 0.987 \\
+    5{,}000   & 0.973 & 0.983 & 0.009 & 0.986 \\
+    10{,}000  & 0.974 & 0.983 & 0.009 & 0.987 \\
+    50{,}000  & 0.973 & 0.983 & 0.010 & 0.986 \\
+    \midrule
+    \textbf{Average} & \textbf{0.973} & \textbf{0.983} & \textbf{0.010} & \textbf{0.986} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+Two observations are noteworthy. First, \textbf{both tools achieve precision
+1.000}, indicating that the discovered DFGs capture only transitions that
+actually occurred in the log. Second, ERP-ProcessMiner's average fitness of
+\textbf{0.973} is within 1.0\% of pm4py's 0.983 across all scales,
+confirming that the simplified built-in discovery is suitable as a default
+for ERP preprocessing workflows. Quality remains \textbf{stable across
+scales} (500 to 50,000 cases), confirming that the discovery pipeline does
+not degrade for larger inputs.
+
+For production deployments requiring the highest possible fitness,
+ERP-ProcessMiner includes a \texttt{pm4py\_adapter} integration module
+enabling seamless upgrade to pm4py discovery while retaining the declarative
+ERP preprocessing pipeline.
+
+% ============================================================================
+% 8. DISCUSSION
+% ============================================================================
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{Implications for HPC and Cloud-Native Deployments}
+
+The $O(n \log n)$ time complexity and $O(n)$ space complexity of
+ERP-ProcessMiner's pipeline have concrete implications for cloud and
+HPC-adjacent deployments:
+
+\textbf{Vectorized ETL and residual optimization.} Profiling (RQ2)
+confirms that the vectorized ETL implementation (bulk \texttt{pd.to\_datetime},
+vectorized activity column, \texttt{itertuples} for \texttt{Event}
+construction) has resolved the original Python-loop bottleneck: mapping
+now runs at 187,000--345,000~ev/s (vs.~6,300~ev/s previously), only
+1.2--1.8$\times$ slower than DFG construction (290,000--420,000~ev/s).
+The remaining gap relative to the pure pandas-native baseline is
+attributable to per-row \texttt{Event} dataclass instantiation.
+Replacing it with a \texttt{numpy.recarray} or Cython kernel would
+eliminate this final overhead and bring total throughput above
+the pandas-native baseline.
+
+\textbf{Horizontal parallelism.} The ERP-ProcessMiner pipeline is inherently
+decomposable: Stage 2 (event extraction) is embarrassingly parallel across
+tables (each table can be processed independently), and Stage 4 (DFG
+construction) can be parallelized via partial DFG merge using
+\texttt{multiprocessing} or \texttt{dask}. Amdahl's law predicts
+$\sim$4$\times$ speedup on an 8-core node (assuming 50\% sequential fraction
+in sorting). Formal parallel implementation is reserved for future work.
+
+\textbf{Streaming deployments.} As discussed in Section~\ref{sec:complexity},
+the DFG accumulation step (Algorithm~\ref{alg:dfg}, lines 2--7) supports
+$O(1)$-per-event online updates, enabling integration with message queues
+(Apache Kafka, AWS Kinesis) for real-time process monitoring without
+full log materialization.
+
+\subsection{Discovery Quality Trade-offs}
+
+The fitness gap between ERP-ProcessMiner's Heuristics Miner (0.972--0.974 at
+15\% noise) and pm4py's Heuristics Miner (0.982--0.983) is only \textbf{1.0\%},
+with both achieving perfect precision (1.000). This confirms that the simplified
+built-in discovery is suitable as a default for ERP preprocessing workflows. The built-in \texttt{pm4py\_adapter}
+provides an upgrade path for cases where even higher fitness is needed without
+abandoning the declarative preprocessing pipeline.
+
+\subsection{Limitations and Threats to Validity}
+
+\textbf{Synthetic data:} All experiments use synthetic P2P logs. While
+calibrated to BPI Challenge-style noise levels, validation on real SAP or
+Oracle exports is a priority for future work. We have contacted two
+manufacturing organizations in Kazakhstan for case study access.
+
+\textbf{Single-node evaluation:} Throughput measurements reflect single-thread
+Python execution. Parallel implementations may yield different relative
+performance due to lock contention in the shared dictionary during DFG
+construction.
+
+\textbf{Algorithm scope:} ERP-ProcessMiner currently implements DFG discovery,
+Heuristics Miner, and token-based replay. Advanced conformance techniques
+(alignment-based, alignments with costs) and inductive miner variants are
+not implemented natively.
+
+% ============================================================================
+% 9. CONCLUSION
+% ============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented ERP-ProcessMiner, an open-source Python toolkit implementing the
+ERP-to-event-log preprocessing pipeline with formally analyzed $O(n \log n)$
+time complexity and $O(n)$ space complexity. Empirical benchmarks on datasets
+from 100 to 50,000 events confirm that:
+
+\begin{itemize}
+  \item Throughput scales linearly (empirical exponent $\mathbf{1.014 \pm 0.022}$),
+    confirming the $O(n)$ theoretical prediction over a 1,000$\times$ scale
+    range (795 to 794,715~events); ERP-PM achieves 114,921--186,814~ev/s,
+    a 1.64--2.20$\times$ speedup over pm4py ($p = 0.002$, all scales);
+  \item Vectorized ETL has resolved the original Python-loop bottleneck:
+    mapping now runs at 187,000--345,000~ev/s (vs.~6,300~ev/s before),
+    only 1.2--1.8$\times$ slower than the DFG construction step;
+  \item Discovery quality gap is only \textbf{1.0\%} fitness
+    (ERP-PM 0.973 vs pm4py 0.983), with identical precision (1.000 for both),
+    stable across all tested scales;
+  \item A declarative JSON configuration interface reduces preprocessing
+    code by \textbf{37.7\%} on average (30.4\%--44.8\%) measured from
+    five reference ERP scenario implementations.
+\end{itemize}
+
+These properties make ERP-ProcessMiner particularly attractive for
+cases where \textbf{predictable linear scaling, code simplicity, and
+standalone deployment} are primary concerns---typical in SME analytics,
+course-ware, and research prototyping. Future work will extend the toolkit
+with (1) a Cython or \texttt{numpy.recarray} ETL kernel to eliminate the
+remaining per-row dataclass overhead and approach pandas-native throughput,
+(2) a parallel DFG construction kernel using \texttt{multiprocessing}
+targeting $\sim$4$\times$ speedup on 8-core nodes, (3) streaming DFG
+updates for Kafka integration, and (4) validation on real-world BPI Challenge
+datasets (P2P 2019, O2C 2017).
+
+\begin{acknowledgements}
+The authors thank the open-source communities behind pm4py, pandas,
+NetworkX, and Graphviz whose libraries underpin ERP-ProcessMiner.
+The authors are grateful to the 4TU.ResearchData centre for providing
+public access to the BPI Challenge datasets.
+\end{acknowledgements}
+
+\textbf{Funding:} This research did not receive any specific grant from funding
+agencies in the public, commercial, or not-for-profit sectors.
+
+\textbf{Conflict of Interest:} The author declares no conflicts of interest.
+
+\textbf{Data Availability:} Source code, experimental scripts, and datasets:
+GitHub (\url{https://github.com/TerexSpace/erp-process-mining-tkit}) and
+Zenodo~\cite{ospanov2025erpprocessminer} (\url{https://doi.org/10.5281/zenodo.17739837}).
+
+\textbf{Author Contributions:} A.~Ospanov: Conceptualization, Methodology,
+Software, Formal Analysis, Investigation, Writing (original draft), Visualization.
+P.~Alonso-Jord\'{a}: Supervision, Writing (review \& editing).
+A.~Zhumadillayeva: Supervision, Writing (review \& editing).
+
+\textbf{Generative AI Disclosure:} GitHub Copilot was used for code
+autocompletion during toolkit development. All scientific claims, experimental
+design, and manuscript text were authored by the human author.
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\end{document}

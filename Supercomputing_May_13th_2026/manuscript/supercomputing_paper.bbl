@@ -1,0 +1,94 @@
+\begin{thebibliography}{12}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Ospanov(2025)]{ospanov2025erpprocessminer}
+Almas Ospanov.
+\newblock {ERP-ProcessMiner}: A toolkit for process mining on {ERP} event logs.
+\newblock Zenodo. Version 1.0.2, 2025.
+\newblock URL \url{https://doi.org/10.5281/zenodo.17739837}.
+
+\bibitem[van~der Aalst(2016)]{vanderaalst2022handbook}
+Wil M.~P. van~der Aalst.
+\newblock \emph{Process Mining: Data Science in Action}.
+\newblock Springer, Berlin, Heidelberg, 2nd edition, 2016.
+\newblock \doi{10.1007/978-3-662-49851-4}.
+
+\bibitem[Reinkemeyer(2020)]{Reinkemeyer2020ProcessMiningPractice}
+Lars Reinkemeyer.
+\newblock \emph{Process Mining in Action: Principles, Use Cases and Outlook}.
+\newblock Springer, Cham, 2020.
+\newblock \doi{10.1007/978-3-030-40172-6}.
+
+\bibitem[Berti et~al.(2023)Berti, van Zelst, and Schuster]{berti2023pm4py}
+Alessandro Berti, Sebastiaan~J. van Zelst, and Daniel Schuster.
+\newblock {PM4Py}: A process mining library for {Python}.
+\newblock \emph{Software Impacts}, 17:\penalty0 100556, 2023.
+\newblock \doi{10.1016/j.simpa.2023.100556}.
+
+\bibitem[Klinkm{\"u}ller et~al.(2021)Klinkm{\"u}ller, van Beest, and
+  Weber]{klinkmullerXES2021}
+Christopher Klinkm{\"u}ller, Nick R. T.~P. van Beest, and Ingo Weber.
+\newblock Xes software support.
+\newblock \emph{arXiv preprint}, 2021.
+\newblock arXiv:2109.08212.
+
+\bibitem[Rafiei and van~der Aalst(2022)]{rafiei2022eventlog}
+Majid Rafiei and Wil M.~P. van~der Aalst.
+\newblock Handling duplicate activity labels in process mining.
+\newblock \emph{Journal on Data Semantics}, 11\penalty0 (3):\penalty0 167--184,
+  2022.
+
+\bibitem[Bano and Weske(2022)]{bano2022eventlog}
+Dorina Bano and Mathias Weske.
+\newblock Automated event log extraction from {ERP} systems.
+\newblock In \emph{Proceedings of the 4th International Conference on Process
+  Mining ({ICPM})}, pages 72--79. IEEE, 2022.
+
+\bibitem[Schuster et~al.(2022)Schuster, van Zelst, and van~der
+  Aalst]{schuster2022data}
+Daniel Schuster, Sebastiaan~J. van Zelst, and Wil M.~P. van~der Aalst.
+\newblock Utilizing domain knowledge in data-driven process discovery: A
+  literature review.
+\newblock \emph{Computers \& Industry}, 137:\penalty0 103612, 2022.
+\newblock \doi{10.1016/j.compind.2022.103612}.
+
+\bibitem[van~der Aalst(2019)]{vanderaalst2021objectcentric}
+Wil M.~P. van~der Aalst.
+\newblock Object-centric process mining: Dealing with divergence and
+  convergence in event data.
+\newblock In \emph{Software Engineering and Formal Methods}, volume 11724 of
+  \emph{Lecture Notes in Computer Science}, pages 3--25. Springer, Cham, 2019.
+\newblock \doi{10.1007/978-3-030-30446-1_1}.
+
+\bibitem[Schuster et~al.(2023)Schuster, van Zelst, and van~der
+  Aalst]{schuster2022cortado}
+Daniel Schuster, Sebastiaan~J. van Zelst, and Wil M.~P. van~der Aalst.
+\newblock Cortado: A dedicated process mining tool for interactive process
+  discovery.
+\newblock \emph{SoftwareX}, 22:\penalty0 101373, 2023.
+\newblock \doi{10.1016/j.softx.2023.101373}.
+
+\bibitem[Burattin(2022)]{burattin2022streaming}
+Andrea Burattin.
+\newblock Streaming process mining.
+\newblock In \emph{Process Mining Handbook}, volume 448 of \emph{Lecture Notes
+  in Business Information Processing}, pages 349--372. Springer, Cham, 2022.
+\newblock \doi{10.1007/978-3-031-08848-3_11}.
+
+\bibitem[Zaharia et~al.(2016)Zaharia, Xin, Wendell, Das, Armbrust, Dave, Meng,
+  Rosen, Venkataraman, Franklin, Ghodsi, Gonzalez, Shenker, and
+  Stoica]{zaharia2016apache}
+Matei Zaharia, Reynold~S. Xin, Patrick Wendell, Tathagata Das, Michael
+  Armbrust, Ankur Dave, Xiangrui Meng, Josh Rosen, Shivaram Venkataraman,
+  Michael~J. Franklin, Ali Ghodsi, Joseph Gonzalez, Scott Shenker, and Ion
+  Stoica.
+\newblock Apache {Spark}: A unified engine for big data processing.
+\newblock \emph{Communications of the ACM}, 59\penalty0 (11):\penalty0 56--65,
+  2016.
+\newblock \doi{10.1145/2934664}.
+
+\end{thebibliography}
