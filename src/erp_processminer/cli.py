@@ -4,6 +4,8 @@ Defines the command-line interface for the erp-processminer package.
 
 import argparse
 import json
+import sys
+from pathlib import Path
 from erp_processminer.io_erp.loaders import load_multiple_erp_data
 from erp_processminer.io_erp.mappings import apply_mapping
 from erp_processminer.eventlog.serialization import export_log_to_csv
@@ -55,16 +57,28 @@ def main():
 
 def run_erp_to_log(args):
     """Executes the erp-to-log command."""
+    config_path = Path(args.config)
+    if not config_path.exists():
+        print(f"ERROR: Config file not found: {args.config}", file=sys.stderr)
+        sys.exit(1)
+
     print(f"Loading configuration from {args.config}...")
-    with open(args.config, 'r') as f:
-        config = json.load(f)
-    
+    try:
+        with open(config_path, 'r', encoding='utf-8') as f:
+            config = json.load(f)
+    except json.JSONDecodeError as exc:
+        print(
+            f"ERROR: Invalid JSON in {args.config}: {exc.msg} at line {exc.lineno}, col {exc.colno}",
+            file=sys.stderr,
+        )
+        sys.exit(1)
+
     print(f"Loading data from {len(args.in_files)} files...")
     dataframes = load_multiple_erp_data(args.in_files)
-    
+
     print("Applying mapping to create event log...")
     event_log = apply_mapping(dataframes, config)
-    
+
     print(f"Exporting event log to {args.output}...")
     export_log_to_csv(event_log, args.output)
     print("Done.")

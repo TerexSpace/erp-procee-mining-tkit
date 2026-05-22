@@ -52,30 +52,42 @@ def replay_trace(
     """
     Performs token-based replay for a single trace and calculates fitness metrics.
     """
+    # Pre-build label→transition map once per trace (O(t)) rather than scanning
+    # net.transitions on every event (which would be O(t·e)).
+    label_to_trans = {t.label: t for t in net.transitions if t.label is not None}
+
     produced = 0
     consumed = 0
     missing = 0
     remaining = 0
-    
+
     # Calculate produced and consumed tokens for a perfect replay
     for event in trace:
-        # Find the corresponding transition
-        matching_trans = [t for t in net.transitions if t.label == event.activity]
-        if matching_trans:
-            t = matching_trans[0]
+        t = label_to_trans.get(event.activity)
+        if t is not None:
             consumed += len({arc.source for arc in net.in_arcs(t)})
             produced += len({arc.target for arc in net.out_arcs(t)})
+
+    # Guard: if no matching transitions exist at all, the net does not model
+    # this trace at all — return zero fitness rather than dividing by zero.
+    if consumed == 0:
+        return {
+            'fitness': 0.0,
+            'produced_tokens': produced,
+            'consumed_tokens': consumed,
+            'missing_tokens': len(list(trace)),
+            'remaining_tokens': 0,
+        }
 
     current_marking = initial_marking
     for event in trace:
         enabled_transitions = get_enabled_transitions(net, current_marking)
-        
-        # Find a transition that matches the event's activity
-        matching_trans = [t for t in enabled_transitions if t.label == event.activity]
 
-        if matching_trans:
-            # Fire the transition
-            current_marking = execute_transition(net, current_marking, matching_trans[0])
+        # Find a transition that matches the event's activity among enabled ones
+        matching_enabled = [t for t in enabled_transitions if t.label == event.activity]
+
+        if matching_enabled:
+            current_marking = execute_transition(net, current_marking, matching_enabled[0])
         else:
             # This event could not be replayed (missing token)
             missing += 1
@@ -87,8 +99,10 @@ def replay_trace(
         else:
             remaining += count
 
-    fitness = 0.5 * (1 - missing / consumed if consumed > 0 else 1) + \
-              0.5 * (1 - remaining / produced if produced > 0 else 1)
+    fitness = (
+        0.5 * (1 - missing / consumed)
+        + 0.5 * (1 - remaining / produced if produced > 0 else 1)
+    )
 
     return {
         'fitness': fitness,

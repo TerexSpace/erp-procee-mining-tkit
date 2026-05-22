@@ -131,3 +131,6 @@ CONTRIBUTING.md
 pyproject.toml
 
 # Keep CSVs for reproducibility, exclude binary outputs
+# Large BPI Challenge dataset files (download separately)
+*.xes
+experiments/data/*.xes

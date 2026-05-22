@@ -1,0 +1,25 @@
+{
+  "_comment": "ERP-ProcessMiner mapping config for BPI Challenge 2019 (SAP P2P).",
+  "_dataset": "doi:10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1",
+  "_description": "Three SAP-equivalent tables extracted from BPI 2019 XES. Each table holds one class of P2P event; activity names are declared as literals so no activity column is needed in the CSV.",
+
+  "case_id": "case_id",
+
+  "tables": {
+    "po_creation": {
+      "entity_id": "case_id",
+      "activity": "'Create Purchase Order Item'",
+      "timestamp": "timestamp"
+    },
+    "goods_receipt": {
+      "entity_id": "case_id",
+      "activity": "'Record Goods Receipt'",
+      "timestamp": "timestamp"
+    },
+    "invoice_receipt": {
+      "entity_id": "case_id",
+      "activity": "'Record Invoice Receipt'",
+      "timestamp": "timestamp"
+    }
+  }
+}

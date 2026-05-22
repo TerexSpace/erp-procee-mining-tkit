@@ -121,7 +121,14 @@ def apply_mapping_vectorized(
         # --- activity resolution ---
         activity_source = table_config['activity']
         if activity_source.startswith("'") and activity_source.endswith("'"):
-            activities = activity_source.strip("'")          # scalar broadcast
+            # Literal activity name — construct an explicit Series so the
+            # downstream pd.DataFrame constructor receives a uniform type
+            # regardless of pandas version (scalar broadcasting is not
+            # guaranteed to remain stable across major releases).
+            literal = activity_source.strip("'")
+            activities: "pd.Series | str" = pd.Series(
+                [literal] * len(df), dtype=str, index=df.index
+            )
         else:
             _validate_columns(df, table_name, {activity_source})
             activities = df[activity_source].astype(str)    # vectorized cast

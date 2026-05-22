@@ -31,11 +31,14 @@ def discover_petri_net_with_heuristics(
         if data['frequency'] < min_freq:
             continue
         
-        # Heuristic: A -> B is a dependency if (A > B) / (A > B + B > A) > thresh
-        # Simplified: A -> B is a dependency if A is often followed by B
+        # Heuristic: dep(A→B) = (f(A,B) − f(B,A)) / (f(A,B) + f(B,A) + 1)
+        # The +1 prevents division by zero when both frequencies are > 0.
+        # When both are 0 the edge should not exist (filtered by min_freq above),
+        # but guard explicitly so dep == 0 and the threshold check skips it.
         reverse_edge = dfg.get_edges().get((v, u), {'frequency': 0})
-        
-        dep = (data['frequency'] - reverse_edge['frequency']) / (data['frequency'] + reverse_edge['frequency'] + 1)
+        fwd = data['frequency']
+        rev = reverse_edge['frequency']
+        dep = (fwd - rev) / (fwd + rev + 1)
         
         if dep > dependency_thresh:
             causal_dependencies[(u, v)] = data

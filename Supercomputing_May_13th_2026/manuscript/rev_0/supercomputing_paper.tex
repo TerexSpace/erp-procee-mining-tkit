@@ -118,7 +118,7 @@ mining algorithms themselves but in the \emph{ERP-to-event-log extraction
 pipeline}---a multi-table relational join, temporal sorting, and trace
 reconstruction stage that typically precedes any analysis. We present
 \textbf{ERP-ProcessMiner}, an open-source Python toolkit (MIT license) that
-implements this pipeline with provably linear time complexity $O(n \log n)$ and
+implements this pipeline with provably quasi-linear time complexity $O(n \log n)$ and
 space complexity $O(n)$ in the number of events $n$. Through a declarative
 JSON-based configuration system, the toolkit eliminates repetitive imperative
 code while exposing a validated, schema-driven ETL interface. We benchmark

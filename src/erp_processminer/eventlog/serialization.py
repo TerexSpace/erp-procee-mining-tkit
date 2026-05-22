@@ -40,15 +40,18 @@ def dataframe_to_log(df: pd.DataFrame) -> EventLog:
     if not all(col in df.columns for col in required_cols):
         raise ValueError(f"DataFrame must contain columns: {required_cols}")
 
-    # Convert to datetime if not already
-    df['timestamp'] = pd.to_datetime(df['timestamp'])
+    # Build a working copy with parsed timestamps — avoids mutating the caller's DataFrame.
+    working = df.assign(timestamp=pd.to_datetime(df['timestamp']))
 
     traces_map = {}
-    for _, row in df.iterrows():
+    for _, row in working.iterrows():
         case_id = row['case_id']
-        
-        # Collect other columns as attributes
-        attributes = row.drop(required_cols).to_dict()
+
+        # Collect non-reserved columns as attributes
+        attributes = {
+            k: v for k, v in row.items()
+            if k not in required_cols
+        }
 
         event = Event(
             case_id=case_id,
@@ -61,10 +64,11 @@ def dataframe_to_log(df: pd.DataFrame) -> EventLog:
             traces_map[case_id] = Trace(case_id=case_id, events=[])
         traces_map[case_id].events.append(event)
 
-    # Sort events within each trace
+    # Trace.__post_init__ already sorts by timestamp, but events were appended
+    # after construction so an explicit sort is still required here.
     for trace in traces_map.values():
         trace.events.sort(key=lambda e: e.timestamp)
-        
+
     return EventLog(list(traces_map.values()))
 
 def export_log_to_csv(log: EventLog, file_path: str | Path):
