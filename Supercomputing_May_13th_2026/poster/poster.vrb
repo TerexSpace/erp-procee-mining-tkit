@@ -13,9 +13,12 @@
 
   % ----------------------------------------------------------
   \begin{block}{1 \quad Motivation}
-    \textbf{Process mining} extracts behavioral models from enterprise
-    event logs — but the dominant computational bottleneck is the
-    \emph{preprocessing pipeline}, not the mining algorithms themselves.
+    \textbf{Process mining} transforms ERP audit trails into formal
+    behavioral models, enabling organisations to discover how processes
+    \emph{actually} execute, detect deviations from normative models,
+    and quantify performance bottlenecks — but the dominant
+    computational cost is the \emph{preprocessing pipeline}, not
+    the mining algorithms themselves.
 
     \vskip0.6ex
     \begin{tikzpicture}[
@@ -40,9 +43,17 @@
     \end{tikzpicture}
 
     \vskip0.8ex
-    ERP schemas are \textbf{normalized across 8–12 tables}; constructing an
-    event log requires multi-table joins, timestamp parsing, per-trace sorting,
-    and schema validation — all before any algorithm runs.
+    ERP schemas are \textbf{normalized across 8--12 tables}; constructing
+    an event log requires multi-table joins, timestamp parsing,
+    per-trace sorting, and schema validation — all before any
+    algorithm runs.
+
+    \vskip0.5ex
+    Despite this, the preprocessing stage has received
+    \textbf{disproportionately little attention} in the literature:
+    existing tools (\texttt{pm4py}, \texttt{ProM}) assume event logs
+    are pre-formed and provide no formal complexity guarantees for the
+    ERP-to-log extraction phase.
   \end{block}
 
   % ----------------------------------------------------------
@@ -51,7 +62,7 @@
       \setlength\itemsep{0.4ex}
       \item \textbf{Formal complexity analysis} of the full pipeline:
             $O(n\log n)$ time, $O(n)$ space (Theorems 1 \& 2);
-      \item \textbf{Perfect linear empirical scaling}: slope $1.014 \pm 0.022$
+      \item \textbf{Quasi-linear empirical scaling}: slope $1.014 \pm 0.022$
             confirmed over a 1000$\times$ range (795 to 794,715 events);
       \item \textbf{Vectorized ETL throughput} 114K--187K~ev/s (pipeline)
             and 290K--420K~ev/s (DFG algorithm alone);
@@ -59,6 +70,8 @@
             reduction vs custom ETL (30.4\%--44.8\%);
       \item \textbf{1.0\% quality gap} vs pm4py (fitness 0.973 vs 0.983),
             identical precision (1.000 for both);
+      \item \textbf{Real-world validation} on BPI Challenge 2019
+            (SAP MM, 251{,}734 cases, no code changes required);
       \item \textbf{Open-source toolkit} (Python, MIT) with Zenodo
             reproducibility archive.
     \end{enumerate}
@@ -205,6 +218,11 @@
           (axis cs: 397327, 114921) {\textbf{115K ev/s}};
         \node[font=\small, AccentOrange, anchor=south east] at
           (axis cs: 397327, 69222) {\textbf{69K ev/s}};
+        % BPI 2019 real-world validation marker
+        \addplot[AccentGreen!50!black, mark=star, mark size=7pt, only marks]
+          coordinates { (794591, 124237) };
+        \node[font=\small, AccentGreen!50!black, anchor=south west] at
+          (axis cs: 794591, 124237) {\textbf{124K} (BPI 2019)};
       \end{axis}
     \end{tikzpicture}
 
@@ -247,7 +265,7 @@
 \begin{column}{0.31\paperwidth}
 
   % ----------------------------------------------------------
-  \begin{block}{6 \quad Scalability: Empirical Linear Slope}
+  \begin{block}{6 \quad Scalability: Empirical Quasi-Linear Slope}
 
     \begin{tikzpicture}
       \begin{loglogaxis}[
@@ -281,8 +299,14 @@
 
     \vskip0.4ex
     Log-log regression slope \textbf{$1.014 \pm 0.022$} confirms
-    \textbf{near-perfect empirical linear scaling}, matching $O(n)$ over
+    \textbf{empirical quasi-linear scaling}, matching $O(n)$ over
     a \textbf{1000$\times$ range} (795 to 794,715 events).
+
+    \vskip0.4ex
+    The dominant $O(n\log n)$ term arises from Timsort (per-trace
+    temporal ordering). Asymptotically, the overall pipeline time is
+    $O(n\log n + T\cdot r_{\max})$, reducing to $O(n\log n)$ for
+    balanced tables — confirmed by the near-unity log-log slope.
   \end{block}
 
   % ----------------------------------------------------------
@@ -310,6 +334,12 @@
     \vskip0.3ex
     ERP-PM includes \texttt{pm4py\_adapter} for seamless upgrade
     when higher fitness is required.
+
+    \vskip0.3ex
+    {\footnotesize\textit{Real-world (BPI 2019, 251K SAP cases):
+    ERP-PM fitness~0.789, precision~1.000, F-score~0.882.
+    Lower fitness reflects real P2P complexity (re-entries, variant explosion),
+    not a toolkit limitation.}}
   \end{block}
 
   % ----------------------------------------------------------
@@ -325,20 +355,33 @@
           \textbf{ERP-PM ETL:} & 187K--345K ev/s (vectorized) \\
           \textbf{ERP-PM DFG:} & 290K--420K ev/s (algorithm) \\
           \textbf{Ratio ETL/DFG:} & 1.2--1.8$\times$ (well-balanced) \\
-          \textbf{vs pm4py:} & ERP-PM \textbf{1.7$\times$ faster} at 8K--80K ev \\
+          \textbf{vs pm4py (synthetic):} & ERP-PM \textbf{1.7$\times$ faster} at 8K--80K ev \\
+          \textbf{vs pm4py (BPI 2019):} & ERP-PM \textbf{2.29$\times$ faster} at 794K ev \\
         \end{tabular}
       };
     \end{tikzpicture}
 
     \vskip0.6ex
-    \textbf{Perfect linear scaling:} Slope 1.014 over 1000$\times$ range
-    $\Rightarrow$ nightly 50M-event batch takes $\approx$0.27 hours.
-    Predicted \textbf{4$\times$ speedup} on 8-core nodes.
+    \textbf{Quasi-linear scaling ($O(n\log n)$):} Slope 1.014 over
+    1000$\times$ range $\Rightarrow$ nightly 50M-event batch takes
+    $\approx$\textbf{0.27 hours}. Predicted \textbf{4$\times$ speedup}
+    on 8-core HPC nodes via embarrassingly parallel per-table extraction.
 
-    \vskip0.3ex
+    \vskip0.4ex
     \textbf{Streaming:} $O(1)$-per-event DFG update enables
     Kafka / AWS Kinesis integration for \emph{real-time} process
-    monitoring.
+    monitoring without full log materialization.
+
+    \vskip0.4ex
+    \textbf{Memory efficiency:} $O(n)$ heap (no intermediate DataFrame
+    copies) — verified at 1.54$\times$ lower RAM than pm4py
+    (theoretical upper bound: $2\times$). Critical for memory-constrained
+    HPC nodes and serverless cloud functions.
+
+    \vskip0.4ex
+    \textbf{Roadmap:} multiprocessing pool for multi-table joins;
+    Arrow/Parquet I/O for zero-copy ERP data pipelines;
+    OCEL 2.0 support for object-centric event logs.
   \end{exampleblock}
 
   % ----------------------------------------------------------
@@ -370,19 +413,57 @@
   \end{block}
 
   % ----------------------------------------------------------
-  \begin{block}{10 \quad Availability \& Reproducibility}
+  \begin{block}{10 \quad Conclusions}
     \begin{itemize}
-      \item \textbf{GitHub:}
-        \texttt{github.com/TerexSpace/erp-process-mining-tkit}
-      \item \textbf{Zenodo DOI:}
-        \texttt{10.5281/zenodo.17739837}
-      \item \textbf{License:} MIT (free for academic \& commercial use)
-      \item \textbf{Python:} 3.11+,\quad
-        \textbf{Deps:} pandas, numpy, networkx, graphviz
-      \item \textbf{Install:} \texttt{pip install erp-processminer}
-      \item \textbf{All experiments:} deterministic seeds 42–51,
-        fully reproducible
+      \setlength\itemsep{0.5ex}
+      \item The \textbf{preprocessing pipeline}, not the mining algorithm, is
+            the dominant bottleneck in ERP-driven process mining — and it had
+            received no formal complexity treatment until this work.
+      \item \textbf{ERP-ProcessMiner} delivers provably $O(n\log n)$ time and
+            $O(n)$ space guarantees, confirmed empirically by slope
+            $1.014 \pm 0.022$ over a 1000$\times$ range.
+      \item \textbf{Throughput} of 114K--187K~ev/s (1.7$\times$ over pm4py)
+            with only a \textbf{1.0\% fitness gap} makes the toolkit
+            production-viable for real-world ERP deployments.
+      \item A \textbf{declarative JSON configuration} reduces preprocessing
+            boilerplate by 37.7\% on average, lowering the barrier for
+            practitioners without deep software engineering backgrounds.
+      \item $O(1)$-per-event \textbf{streaming DFG updates} open a path toward
+            real-time ERP process monitoring via Kafka/Kinesis pipelines.
+      \item \textbf{Real-world validation} on the BPI Challenge 2019
+            SAP P2P dataset (251K cases, 3 core activities) reproduces
+            synthetic-log scaling behaviour with no toolkit modifications.
+      \item Future work: validation on additional ERP systems (Oracle, Odoo),
+            parallelization across multi-core HPC nodes, and
+            support for object-centric event logs (OCEL 2.0).
     \end{itemize}
+  \end{block}
+
+  % ----------------------------------------------------------
+  \begin{block}{11 \quad Code \& Data Availability}
+    \small
+    \textbf{All resources are freely available:}
+
+    \vskip0.5ex
+    \begin{enumerate}
+      \item A.~Ospanov, P.~Alonso-Jord\'{a}, A.~Zhumadillayeva.
+            \textit{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for
+            High-Throughput Event Log Mining from ERP Systems}.
+            \textbf{GitHub} (MIT):
+            \url{https://github.com/TerexSpace/erp-process-mining-tkit}
+
+      \item A.~Ospanov. \textit{ERP-ProcessMiner: Experimental Datasets \&
+            Reproducibility Artifacts}. \textbf{Zenodo}, 2025.\\
+            DOI: \href{https://doi.org/10.5281/zenodo.17739837}%
+            {\texttt{10.5281/zenodo.17739837}}
+
+      \item Install: \texttt{pip install erp-processminer}
+            \quad\textbf{|}\quad License: MIT
+            \quad\textbf{|}\quad Python~3.11+
+    \end{enumerate}
+
+    \vskip0.3ex
+    \textit{All experiments use deterministic seeds 42--51 and are fully reproducible.}
   \end{block}
 
 \end{column}

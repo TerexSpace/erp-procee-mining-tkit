@@ -123,9 +123,9 @@ def create_manuscript_docx():
         'Vectorized ETL achieves 187,000–345,000 ev/s (mapping) and 290,000–420,000 ev/s '
         '(DFG construction). ERP-ProcessMiner is 1.64–2.20× faster than pm4py across all '
         'synthetic scales. Real-world validation on BPI Challenge 2019 (SAP MM P2P, '
-        '251,734 cases, 794,591 events) confirms 166,425 ev/s throughput (2.33× pm4py), '
+        '251,734 cases, 794,591 events) confirms 124,237 ev/s throughput (2.29× pm4py), '
         'fitness 0.789, precision 1.000, and an empirical scaling exponent of '
-        '1.115 ± 0.017 (R² = 0.999) on industrial data with zero code changes. '
+        '1.107 ± 0.029 (R² = 0.997) on industrial data with zero code changes. '
         'A declarative JSON configuration interface reduces preprocessing '
         'code by 37.7% on average (30.4%–44.8%) across five reference ERP scenarios. '
         'Discovery quality (Heuristics Miner) reaches fitness 0.973 vs. pm4py\'s 0.983 '
@@ -155,7 +155,7 @@ def create_manuscript_docx():
     add_heading(doc, '1.1  Contributions', 2)
     items = [
         ('Formal O(n log n) pipeline complexity', 'Proven via Theorems 1 and 2 (time and space).'),
-        ('Quasi-linear empirical scaling', 'Log–log slope 1.014 ± 0.022 over 1,000× range (synthetic); 1.115 ± 0.017 on BPI 2019.'),
+        ('Quasi-linear empirical scaling', 'Log–log slope 1.014 ± 0.022 over 1,000× range (synthetic); 1.107 ± 0.029 on BPI 2019.'),
         ('Empirical throughput study',
          'Benchmark against pm4py and pandas-native across seven scales (795–794,715 events).'),
         ('Declarative ETL interface',
@@ -163,7 +163,7 @@ def create_manuscript_docx():
         ('Vectorized ETL',
          '187,000–345,000 ev/s (mapping), 290,000–420,000 ev/s (DFG). 1.2–1.8× ratio.'),
         ('Real-world validation',
-         'BPI Challenge 2019 (SAP MM P2P, 251,734 cases): 166,425 ev/s, 2.33× pm4py, fitness 0.789.'),
+         'BPI Challenge 2019 (SAP MM P2P, 251,734 cases): 124,237 ev/s, 2.29× pm4py, fitness 0.789.'),
     ]
     for title_text, desc in items:
         p = doc.add_paragraph(style='List Bullet')
@@ -335,9 +335,9 @@ def create_manuscript_docx():
     doc.add_paragraph(
         'Validation on BPI Challenge 2019 (SAP MM P2P, Volvo IT Belgium; '
         '251,734 PO cases, 1,595,923 events total; 794,591 events from 3-table extract). '
-        'ERP-ProcessMiner: 166,425 ev/s (2.33× pm4py, 71,389 ev/s). '
+        'ERP-ProcessMiner: 124,237 ev/s (2.29× pm4py, 54,140 ev/s). '
         'Fitness = 0.789, Precision = 1.000, F-score = 0.882. '
-        'Log-log slope on BPI 2019 sub-samples: 1.115 ± 0.017 (R² = 0.9988), '
+        'Log-log slope on BPI 2019 sub-samples: 1.107 ± 0.029 (R² = 0.9966), '
         'confirming quasi-linear O(n log n) scaling on industrial data. '
         'Zero dataset-specific code changes required.'
     )
@@ -349,9 +349,9 @@ def create_manuscript_docx():
         hdr5[i].text = h
         for run in hdr5[i].paragraphs[0].runs:
             run.bold = True
-    for r in [('ERP-ProcessMiner', '794,591', '251,734', '166,425', '0.789', '1.000'),
-              ('pm4py', '794,591', '—', '71,389', 'N/A*', 'N/A*'),
-              ('Ratio', '—', '—', '2.33×', '—', '—')]:
+    for r in [('ERP-ProcessMiner', '794,591', '251,734', '124,237', '0.789', '1.000'),
+              ('pm4py', '794,591', '—', '54,140', 'N/A*', 'N/A*'),
+              ('Ratio', '—', '—', '2.29×', '—', '—')]:
         add_table_row(t5, r, bold_row=(r[0] == 'Ratio'))
     doc.add_paragraph('* pm4py 2.7.x deprecated the TOKEN_BASED conformance API.')
     doc.add_paragraph()
@@ -376,8 +376,8 @@ def create_manuscript_docx():
         'Vectorized ETL resolves the original bottleneck: 187,000–345,000 ev/s (was 6,300 ev/s);',
         'Discovery quality gap only 1.0% fitness (0.973 vs 0.983), precision 1.000 for both;',
         'Declarative configuration reduces code by 37.7% avg (30.4%–44.8%);',
-        'Real-world validation (BPI 2019, 251,734 cases) confirms 166,425 ev/s (2.33× pm4py), '
-         'fitness 0.789, precision 1.000, slope 1.115 ± 0.017 — zero code changes.',
+        'Real-world validation (BPI 2019, 251,734 cases) confirms 124,237 ev/s (2.29× pm4py), '
+         'fitness 0.789, precision 1.000, slope 1.107 ± 0.029 — zero code changes.',
     ]:
         p = doc.add_paragraph(style='List Bullet')
         p.add_run(bullet)
@@ -449,11 +449,11 @@ def create_poster_docx():
     add_heading(doc, '2  Key Contributions', 1)
     contributions = [
         ('Formal complexity analysis', 'O(n log n) time, O(n) space (Theorems 1 & 2)'),
-        ('Quasi-linear empirical scaling', 'slope 1.014 ± 0.022 (synthetic); 1.115 ± 0.017 (BPI 2019)'),
-        ('Vectorized ETL throughput', '114K–187K ev/s (pipeline); 2.33× pm4py on BPI 2019 (794K events)'),
+        ('Quasi-linear empirical scaling', 'slope 1.014 ± 0.022 (synthetic); 1.107 ± 0.029 (BPI 2019)'),
+        ('Vectorized ETL throughput', '114K–187K ev/s (pipeline); 2.29× pm4py on BPI 2019 (794K events)'),
         ('Declarative JSON configuration', '37.7% avg code reduction vs custom ETL (30.4%–44.8%)'),
         ('Only 1.0% quality gap vs pm4py', 'fitness 0.973 vs 0.983; identical precision 1.000'),
-        ('Real-world validation', 'BPI 2019 (251K SAP P2P cases): 166,425 ev/s, fit 0.789, prec 1.000'),
+        ('Real-world validation', 'BPI 2019 (251K SAP P2P cases): 124,237 ev/s, fit 0.789, prec 1.000'),
         ('Open-source toolkit', 'Python, MIT, Zenodo reproducibility archive'),
     ]
     for i, (k, v) in enumerate(contributions, 1):
@@ -545,7 +545,7 @@ def create_poster_docx():
         '  ERP-PM slope = 1.014 ± 0.022 — near-linear, consistent with O(n log n).\n'
         '  pm4py slope = 0.982 ± 0.039 — sub-linear (efficient vectorized ops).\n'
         'Both within ±0.04 of 1.0, confirming quasi-linear O(n log n) scaling over 1,000×.\n'
-        'BPI 2019 real-world slope: 1.115 ± 0.017 (R² = 0.9988) — O(n log n) confirmed on industrial data.'
+        'BPI 2019 real-world slope: 1.107 ± 0.029 (R² = 0.9966) — O(n log n) confirmed on industrial data.'
     )
 
     # Block 6b: BPI 2019 Validation

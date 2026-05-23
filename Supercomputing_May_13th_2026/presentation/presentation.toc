@@ -2,5 +2,5 @@
 \beamer@sectionintoc {2}{Architecture}{5}{0}{2}
 \beamer@sectionintoc {3}{Complexity Analysis}{7}{0}{3}
 \beamer@sectionintoc {4}{Experimental Evaluation}{10}{0}{4}
-\beamer@sectionintoc {5}{HPC \& Streaming Implications}{15}{0}{5}
-\beamer@sectionintoc {6}{Conclusions}{17}{0}{6}
+\beamer@sectionintoc {5}{HPC \& Streaming Implications}{16}{0}{5}
+\beamer@sectionintoc {6}{Conclusions}{18}{0}{6}

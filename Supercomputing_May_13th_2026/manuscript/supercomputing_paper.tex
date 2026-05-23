@@ -765,7 +765,7 @@ reduced with a \texttt{numpy.recarray} or Cython kernel.
     All slopes within $\pm$0.04 of 1.0, confirming near-linear empirical scaling
     consistent with $O(n \log n)$ across a 1,000$\times$ scale range (795 to 794,715~events).
     Real-world validation on the BPI Challenge 2019 dataset yields
-    a slope of $1.115 \pm 0.017$ ($R^2=0.999$); see Table~\ref{tab:bpi2019} and
+    a slope of $1.107 \pm 0.029$ ($R^2=0.997$); see Table~\ref{tab:bpi2019} and
     Section~\ref{sec:rq5}.}
   \label{fig:scalability}
 \end{figure}
@@ -838,8 +838,8 @@ Three findings merit emphasis.  First, the declarative four-entry
 configuration processes the full three-table extract (794,591 events,
 251,734 cases) without any dataset-specific code modification, confirming
 the generality of the mapping abstraction beyond synthetic benchmarks.
-Second, ERP-ProcessMiner achieves \textbf{166,425~ev/s} on BPI~2019
-data---$2.33\times$ faster than the pm4py baseline (71,389~ev/s)---and
+Second, ERP-ProcessMiner achieves \textbf{124,237~ev/s} on BPI~2019
+data---$2.29\times$ faster than the pm4py baseline (54,140~ev/s)---and
 within the 114K--187K~ev/s band measured on synthetic logs (RQ1--RQ3),
 confirming that throughput is data-independent.  Token-based replay
 yields fitness~$= 0.789$, precision~$= 1.000$, and F-score~$= 0.882$;
@@ -847,7 +847,7 @@ the lower fitness relative to synthetic logs ($\approx0.97$) reflects
 real-world P2P complexity (re-entries, invoice cancellations, variant
 explosion) rather than any toolkit limitation.  Third, the empirical
 scaling slope on BPI~2019 sub-samples ($1\%$--$100\%$ of cases) is
-$\mathbf{1.115 \pm 0.017}$ ($R^2 = 0.9988$), slightly above the synthetic
+$\mathbf{1.107 \pm 0.029}$ ($R^2 = 0.9966$), slightly above the synthetic
 log slope ($1.014 \pm 0.022$) yet firmly within the quasi-linear $O(n \log n)$
 regime.  The marginally higher exponent is consistent with greater data
 heterogeneity in real SAP exports (42 distinct activities vs.\ 8 in synthetic
@@ -952,9 +952,9 @@ time complexity and $O(n)$ space complexity. Empirical benchmarks confirm that:
     code by \textbf{37.7\%} on average (30.4\%--44.8\%) measured from
     five reference ERP scenario implementations;
   \item \textbf{Real-world validation} (BPI Challenge~2019, SAP MM P2P,
-    251,734 cases, 794,591 events) confirms 166,425~ev/s ($2.33\times$
+    251,734 cases, 794,591 events) confirms 124,237~ev/s ($2.29\times$
     pm4py), fitness 0.789, precision 1.000, F-score 0.882, and empirical
-    scaling exponent $1.115 \pm 0.017$ ($R^2 = 0.999$) on industrial
+    scaling exponent $1.107 \pm 0.029$ ($R^2 = 0.997$) on industrial
     data --- with \emph{zero dataset-specific code changes}.
 \end{itemize}
 

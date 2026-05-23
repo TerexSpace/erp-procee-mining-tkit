@@ -608,7 +608,7 @@ log = log + log_gr  # Concatenation
       $\to$ Sub-linear (efficient pandas vectorized ops).\\[0.3em]
       \alert{Both tools scale linearly}\\(within $\pm$0.022 of reference).\\[0.2em]
       Wilcoxon $p = 0.002$ at all 7 scales.\\[0.3em]
-      {\small\textbf{Real-world (BPI 2019):}\\slope $\mathbf{1.115 \pm 0.017}$\\
+      {\small\textbf{Real-world (BPI 2019):}\\slope $\mathbf{1.107 \pm 0.029}$\\
       ($R^2=0.999$, 251K SAP P2P cases)\\$\Rightarrow$ confirms $O(n\log n)$\\on industrial data.}
     \end{column}
   \end{columns}
@@ -670,7 +670,7 @@ log = log + log_gr  # Concatenation
       \end{block}
       \vskip0.3em
       \begin{block}{Scaling on BPI 2019 sub-samples}
-        Log-log slope: $\mathbf{1.115 \pm 0.017}$\\
+        Log-log slope: $\mathbf{1.107 \pm 0.029}$\\
         ($R^2 = 0.999$, $1\%$--$100\%$ of cases)\\
         $\Rightarrow$ $O(n\log n)$ confirmed on industrial data
       \end{block}
@@ -680,9 +680,9 @@ log = log + log_gr  # Concatenation
         \begin{tabular}{lr}
           \textbf{Metric} & \textbf{Value} \\
           \hline
-          ERP-PM throughput & 166,425~ev/s \\
-          pm4py throughput  & 71,389~ev/s  \\
-          \textbf{Speedup}  & \textbf{2.33}$\mathbf{\times}$ \\
+          ERP-PM throughput & 124,237~ev/s \\
+          pm4py throughput  & 54,140~ev/s  \\
+          \textbf{Speedup}  & \textbf{2.29}$\mathbf{\times}$ \\
           Fitness (ERP-PM)  & 0.789 \\
           Precision         & 1.000 \\
           F-score           & 0.882 \\
@@ -801,9 +801,9 @@ log = log + log_gr  # Concatenation
           \item Empirical slope: $1.014 \pm 0.022$ (linear, 1000$\times$ range)
           \item Fitness gap only 1.0\%; precision = 1.000 for both
           \item 37.7\% preprocessing code reduction (avg)
-          \item \textbf{Real-world (BPI 2019):} 166,425~ev/s,\\
-            $2.33\times$ pm4py, fitness 0.789,\\
-            slope $1.115 \pm 0.017$ on industrial data
+          \item \textbf{Real-world (BPI 2019):} 124,237~ev/s,\\
+            $2.29\times$ pm4py, fitness 0.789,\\
+            slope $1.107 \pm 0.029$ on industrial data
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -818,7 +818,7 @@ log = log + log_gr  # Concatenation
       ] {
         \large\bfseries\color{SpringerDark}
         ERP-ProcessMiner provides \alert{provably quasi-linear $O(n\log n)$} preprocessing
-        with \alert{$2.33\times$ higher throughput} and \alert{37.7\% code reduction},
+        with \alert{$2.29\times$ higher throughput} and \alert{37.7\% code reduction},
         validated on \alert{251,734 real SAP P2P cases} --- no code changes required.
       };
     \end{tikzpicture}
