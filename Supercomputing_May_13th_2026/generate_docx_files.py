@@ -130,8 +130,7 @@ def create_manuscript_docx():
         'code by 37.7% on average (30.4%–44.8%) across five reference ERP scenarios. '
         'Discovery quality (Heuristics Miner) reaches fitness 0.973 vs. pm4py\'s 0.983 '
         '(gap 1.0%), with precision 1.000 for both tools. '
-        'All experimental scripts, datasets, and result artefacts are archived '
-        'on Zenodo (DOI: 10.5281/zenodo.17739837).'
+        'All experimental scripts and datasets are available upon reasonable request to the corresponding author.'
     )
 
     # Keywords
@@ -382,8 +381,7 @@ def create_manuscript_docx():
         p = doc.add_paragraph(style='List Bullet')
         p.add_run(bullet)
     doc.add_paragraph(
-        'Open-source (MIT), pip install erp-processminer, '
-        'archived on Zenodo (DOI: 10.5281/zenodo.17739837).'
+        'Open-source (MIT), pip install erp-processminer.'
     )
 
     # References
@@ -454,7 +452,7 @@ def create_poster_docx():
         ('Declarative JSON configuration', '37.7% avg code reduction vs custom ETL (30.4%–44.8%)'),
         ('Only 1.0% quality gap vs pm4py', 'fitness 0.973 vs 0.983; identical precision 1.000'),
         ('Real-world validation', 'BPI 2019 (251K SAP P2P cases): 124,237 ev/s, fit 0.789, prec 1.000'),
-        ('Open-source toolkit', 'Python, MIT, Zenodo reproducibility archive'),
+        ('Open-source toolkit', 'Python, MIT, fully reproducible'),
     ]
     for i, (k, v) in enumerate(contributions, 1):
         p = doc.add_paragraph(style='List Number')
@@ -606,8 +604,6 @@ def create_poster_docx():
     # Availability
     add_heading(doc, '9  Availability', 1)
     doc.add_paragraph(
-        'GitHub: github.com/TerexSpace/erp-process-mining-tkit\n'
-        'Zenodo DOI: 10.5281/zenodo.17739837\n'
         'Install: pip install erp-processminer\n'
         'License: MIT  ·  Python 3.11+'
     )
@@ -839,8 +835,6 @@ def create_presentation_docx():
 
     add_heading(doc, 'Slide 19: Availability', 1)
     for b in [
-        'GitHub: github.com/TerexSpace/erp-process-mining-tkit',
-        'Zenodo DOI: 10.5281/zenodo.17739837',
         'Install: pip install erp-processminer',
         'License: MIT  |  Python 3.11+',
         'Dependencies: pandas, numpy, networkx, graphviz',
