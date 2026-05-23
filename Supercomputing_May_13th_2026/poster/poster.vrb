@@ -439,24 +439,25 @@
   \end{block}
 
   % ----------------------------------------------------------
-  \begin{block}{11 \quad Code \& Data Availability}
+  \begin{block}{11 \quad References \& Code Availability}
     \small
-    \textbf{All resources are freely available:}
-
-    \vskip0.5ex
     \begin{enumerate}
       \item A.~Ospanov, P.~Alonso-Jord\'{a}, A.~Zhumadillayeva.
             \textit{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for
             High-Throughput Event Log Mining from ERP Systems}.
-            MIT License. Python~3.11+.
+            \textit{J. Supercomputing} (Springer), under review, 2026.
+
+      \item A.~Ospanov. \textit{ERP-ProcessMiner: Source Code}.
+            GitHub: \url{github.com/TerexSpace/erp-process-mining-tkit}.
+            MIT License.
+
+      \item A.~Ospanov. \textit{ERP-ProcessMiner: Experimental Datasets \&
+            Reproducibility Artifacts}. Zenodo, 2025.
+            DOI:~\texttt{10.5281/zenodo.17739837}.
 
       \item Install: \texttt{pip install erp-processminer}
-            \quad\textbf{|}\quad License: MIT
             \quad\textbf{|}\quad Python~3.11+
     \end{enumerate}
-
-    \vskip0.3ex
-    \textit{All experiments use deterministic seeds 42--51 and are fully reproducible.}
   \end{block}
 
 \end{column}
