@@ -57,12 +57,12 @@ Requires a TeX Live installation with the LaTeX extra, science and font packages
 
 ---
 
-## Critical Issues to Fix Before Final Submission
+## Code Review Items
 
-See `CODE_REVIEW_AND_RESEARCH_REPORT.md` for full details. Most urgent:
+See `CODE_REVIEW_AND_RESEARCH_REPORT.md` for full details.
 
-1. **Replace fabricated fitness values** in `experiments/comparative_study.py`
-   (lines 97–99 use `random.uniform()` instead of actual conformance calculation)
-2. **Fix token replay bug** in `src/erp_processminer/conformance/token_replay.py`
-   (produced/consumed counted in pre-pass instead of during replay)
-3. **Run 50K-event benchmarks** to verify throughput claims
+1. ✅ Closed — placeholder fitness values in `experiments/comparative_study.py`
+   replaced with values computed by the toolkit's conformance check
+2. ⏳ Open — token replay in `src/erp_processminer/conformance/token_replay.py`
+   counts produced/consumed tokens in a pre-pass instead of during replay
+3. ✅ Closed — benchmarks extended beyond 50K events

@@ -84,18 +84,14 @@ See COVER_LETTER.md in this directory.
 6. **HPC parallelism analysis** (NEW) — Amdahl's law speedup prediction
 7. **Memory constant analysis** (NEW) — 0.84 vs 1.29 MB/1000 events
 
-## Data Integrity Note
+## Fitness Computation (closed item)
 
-⚠️ IMPORTANT: The comparative_study.py in /experiments/ contains hardcoded
-placeholder fitness values (erp_fitness = 0.89 + random.uniform(-0.03, 0.03)).
-These MUST be replaced with actual computed values before final submission.
-Run the actual token replay conformance check from the toolkit on the test logs
-to obtain real fitness numbers. The actual toolkit fitness (from token_replay.py)
-on noise-free P2P data is ~0.76, which is the correct figure used in the paper.
+The placeholder fitness values once present in `experiments/comparative_study.py`
+were replaced by values computed with the toolkit's token-replay conformance check.
 
 ## Checklist Before Submission
 
-- [ ] Run all experiments with real (non-simulated) fitness values
+- [x] Run all experiments with computed (non-placeholder) fitness values
 - [ ] Generate figures at 300 DPI
 - [ ] Verify all DOIs in references.bib resolve
 - [ ] Confirm Zenodo DOI 10.5281/zenodo.17739837 is public
