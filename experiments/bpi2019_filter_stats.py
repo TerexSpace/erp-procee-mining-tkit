@@ -1,5 +1,5 @@
 """
-BPI Challenge 2019: what the activity filter keeps (reviewer 2, point 2).
+BPI Challenge 2019: what the activity filter keeps.
 
     python experiments/bpi2019_filter_stats.py [path/to/BPI_Challenge_2019.xes]
 

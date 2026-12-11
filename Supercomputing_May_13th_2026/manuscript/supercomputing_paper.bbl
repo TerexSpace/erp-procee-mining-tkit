@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{16}
+\begin{thebibliography}{17}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -285,6 +285,23 @@ SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases, 1,595,923
 \endbibitem
 
 %%% 16
+\bibitem[\protect\citeauthoryear{Mu{\~n}oz-Gama and
+  Carmona}{2010}]{munozgama2010etc}
+\begin{bchapter}
+\bauthor{\bsnm{Mu{\~n}oz-Gama}, \binits{J.}},
+\bauthor{\bsnm{Carmona}, \binits{J.}}:
+\bctitle{A fresh look at precision in process conformance}.
+In: \bbtitle{Business Process Management (BPM 2010)}.
+\bsertitle{Lecture Notes in Computer Science},
+vol. \bseriesno{6336},
+pp. \bfpage{211}--\blpage{226}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2010}).
+\doiurl{10.1007/978-3-642-15618-2_16}
+\end{bchapter}
+\endbibitem
+
+%%% 17
 \bibitem[\protect\citeauthoryear{Ospanov et~al.}{2026}]{ospanov2026blockchain}
 \begin{barticle}
 \bauthor{\bsnm{Ospanov}, \binits{A.}},

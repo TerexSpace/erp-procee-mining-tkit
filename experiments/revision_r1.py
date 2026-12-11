@@ -1,13 +1,14 @@
 """
-Experiments for the first revision (Journal of Supercomputing, reviewer 2).
+Experiments for the first revision of the Journal of Supercomputing manuscript.
 
     python experiments/revision_r1.py all            # everything below
-    python experiments/revision_r1.py timing         # points 3 and 4
-    python experiments/revision_r1.py memory         # point 7
-    python experiments/revision_r1.py quality        # point 5
-    python experiments/revision_r1.py workflows      # point 11
-    python experiments/revision_r1.py loc            # point 8
+    python experiments/revision_r1.py timing         # same-task timing, result equality, statistics
+    python experiments/revision_r1.py memory         # peak memory
+    python experiments/revision_r1.py quality        # held-out fitness and precision
+    python experiments/revision_r1.py workflows      # workflow variants
+    python experiments/revision_r1.py loc            # code-line counts
     python experiments/revision_r1.py bpi            # BPI 2019 tables in experiments/data
+    python experiments/revision_r1.py bpi_scaling    # BPI 2019 case subsets, scaling slope
 
 Outputs go to experiments/results/revision1/. Every run records the package
 versions and the machine in environment.json.
@@ -15,8 +16,8 @@ versions and the machine in environment.json.
 Tools compared on the same task, from the same input DataFrame
 (case_id, activity, timestamp):
   erp_pm        apply_mapping_vectorized -> EventLog ; discover_dfg
-  pm4py_object  convert_timestamp_columns_in_df + log_converter -> EventLog ;
-                dfg_discovery.apply
+  pm4py_object  convert_timestamp_columns_in_df + stable sort by case and time
+                + log_converter -> EventLog ; dfg_discovery.apply
   pm4py_frame   pm4py.format_dataframe -> DataFrame ; pm4py.discover_dfg
 Each tool's two stages ("log" and "graph") are timed separately and the
 resulting directly-follows graphs, start and end activities are compared.
@@ -125,29 +126,35 @@ def p2p_log(num_cases, skip_prob=None, rep_prob=None, seed=42):
 def workflow_log(num_cases, n_types, length, skip_rate, repeat_rate, seed=42):
     """Synthetic workflow with *length* steps drawn from *n_types* activity types.
 
-    The reference process is a sequence of steps; each step chooses between two
-    activity types (an exclusive choice). In each case every step is skipped with
-    probability *skip_rate* and, if executed, repeated with probability
-    *repeat_rate*. Every activity type appears in at least one step.
+    The reference process is a sequence of steps; each step is an exclusive
+    choice between max(2, ceil(n_types / length)) activity types, chosen
+    uniformly. The types are dealt to the steps round-robin from a shuffled
+    list, so every type belongs to at least one step. In each case every step
+    is skipped with probability *skip_rate* and, if executed, repeated with
+    probability *repeat_rate*.
     """
     rng = random.Random(seed)
     types = [f"A{k:03d}" for k in range(n_types)]
-    order = types * (2 * length // n_types + 1)
-    rng.shuffle(order)
-    steps = [(order[2 * s], order[2 * s + 1]) for s in range(length)]
-    leftover = [t for t in types if t not in {a for st in steps for a in st}]
-    for j, t in enumerate(leftover):
-        s = j % length
-        steps[s] = (steps[s][0], t)
+    width = max(2, -(-n_types // length))
+    pool = types[:]
+    rng.shuffle(pool)
+    while len(pool) < width * length:
+        extra = types[:]
+        rng.shuffle(extra)
+        pool += extra
+    steps = [pool[s * width:(s + 1) * width] for s in range(length)]
+    for t in types:                      # guarantee: every type appears
+        if not any(t in st for st in steps):
+            steps[rng.randrange(length)].append(t)
     rows = []
     base = datetime(2023, 1, 1)
     for i in range(num_cases):
         cid = f"C-{i + 1:07d}"
         t = base + timedelta(minutes=rng.randint(0, 525_600))
-        for a, b in steps:
+        for alternatives in steps:
             if rng.random() < skip_rate:
                 continue
-            act = a if rng.random() < 0.5 else b
+            act = rng.choice(alternatives)
             for _ in range(2 if rng.random() < repeat_rate else 1):
                 rows.append((cid, act, t))
                 t += timedelta(minutes=rng.randint(10, 600))
@@ -159,6 +166,15 @@ def workflow_log(num_cases, n_types, length, skip_rate, repeat_rate, seed=42):
 def _pm_columns(df):
     return df.rename(columns={"case_id": "case:concept:name", "activity": "concept:name",
                               "timestamp": "time:timestamp"})
+
+
+def _pm4py_eventlog(pm_df):
+    """pm4py EventLog path. log_converter keeps the input row order, so the
+    rows are first sorted by case and timestamp (stable, as ERP-PM does);
+    without this, tables stacked one after another give wrong traces."""
+    pm_df = dataframe_utils.convert_timestamp_columns_in_df(pm_df)
+    pm_df = pm_df.sort_values(["case:concept:name", "time:timestamp"], kind="mergesort")
+    return log_converter.apply(pm_df)
 
 
 def run_tool(tool, df):
@@ -174,7 +190,7 @@ def run_tool(tool, df):
     pm_df = _pm_columns(df).copy()
     if tool == "pm4py_object":
         t0 = time.perf_counter()
-        log = log_converter.apply(dataframe_utils.convert_timestamp_columns_in_df(pm_df))
+        log = _pm4py_eventlog(pm_df)
         t1 = time.perf_counter()
         edges = dfg_discovery.apply(log)
         t2 = time.perf_counter()
@@ -244,18 +260,42 @@ def exp_timing(sizes=SIZES, n_timed=N_TIMED):
 
 
 _MEMORY_CHILD = r'''
-import gc, pickle, resource, sys, tracemalloc
+import gc, os, pickle, sys, threading, time, tracemalloc
 sys.path.insert(0, sys.argv[3])
 import psutil
 from revision_r1 import run_tool_keep
 df = pickle.load(open(sys.argv[2], "rb"))
 gc.collect()
-rss0 = psutil.Process().memory_info().rss
+proc = psutil.Process()
+rss0 = proc.memory_info().rss
+# Peak resident memory of the pipeline alone. On Linux, writing 5 to
+# clear_refs resets the kernel's peak (VmHWM); elsewhere a thread samples
+# the resident size every millisecond.
+reset = False
+try:
+    with open("/proc/self/clear_refs", "w") as f:
+        f.write("5")
+    reset = True
+except OSError:
+    pass
+peak_sampled = [rss0]
+stop = threading.Event()
+def sample():
+    while not stop.is_set():
+        peak_sampled[0] = max(peak_sampled[0], proc.memory_info().rss)
+        time.sleep(0.001)
+sampler = threading.Thread(target=sample, daemon=True)
+sampler.start()
 tracemalloc.start()
 out = run_tool_keep(sys.argv[1], df)
 _, peak = tracemalloc.get_traced_memory()
 tracemalloc.stop()
-rss_peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * 1024
+stop.set(); sampler.join()
+rss_peak = peak_sampled[0]
+if reset:
+    with open("/proc/self/status") as f:
+        hwm = [l for l in f if l.startswith("VmHWM:")][0]
+    rss_peak = max(rss_peak, int(hwm.split()[1]) * 1024)
 print(peak, rss0, rss_peak)
 '''
 
@@ -267,7 +307,7 @@ def run_tool_keep(tool, df):
         return log, discover_dfg(log)
     pm_df = _pm_columns(df).copy()
     if tool == "pm4py_object":
-        log = log_converter.apply(dataframe_utils.convert_timestamp_columns_in_df(pm_df))
+        log = _pm4py_eventlog(pm_df)
         return log, dfg_discovery.apply(log)
     frame = pm4py.format_dataframe(pm_df, case_id="case:concept:name",
                                    activity_key="concept:name", timestamp_key="time:timestamp")
@@ -279,7 +319,7 @@ def exp_memory(sizes=SIZES, repeats=3):
 
     traced_peak_mb: peak of memory allocated through Python and NumPy while the
                     pipeline runs (tracemalloc), above the loaded input.
-    rss_peak_mb:    the process's peak resident set size (input included).
+    rss_peak_mb:    peak resident set size while the pipeline runs (input included).
     rss_increase_mb: rss_peak minus the resident size just before the pipeline.
     """
     rows = []
@@ -320,8 +360,7 @@ def _split_cases(df, seed, train_share=0.7):
 
 
 def _pm4py_log(df):
-    pm_df = dataframe_utils.convert_timestamp_columns_in_df(_pm_columns(df).copy())
-    return log_converter.apply(pm_df)
+    return _pm4py_eventlog(_pm_columns(df).copy())
 
 
 def quality_scores(df, seeds=(1, 2, 3, 4, 5)):
@@ -483,6 +522,40 @@ def exp_bpi(n_timed=5):
     print("bpi done", flush=True)
 
 
+def exp_bpi_scaling(fractions=(0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1.0), n_timed=5, seed=42):
+    """ERP-PM multi-table time on random case subsets of the BPI 2019 tables (1% to 100%)."""
+    data = ROOT / "experiments" / "data"
+    names = ["po_creation", "goods_receipt", "invoice_receipt"]
+    activity = {"po_creation": "Create Purchase Order Item", "goods_receipt": "Record Goods Receipt",
+                "invoice_receipt": "Record Invoice Receipt"}
+    tables = [pd.read_csv(data / f"bpi2019_{n}.csv", dtype={"case_id": str}) for n in names]
+    config = {"case_id": "case_id", "tables": {n: {"entity_id": "case_id", "activity": f"'{activity[n]}'",
+                                                   "timestamp": "timestamp"} for n in names}}
+    cases = np.array(sorted(tables[0]["case_id"].unique()))
+    np.random.default_rng(seed).shuffle(cases)
+    rows = []
+    for frac in fractions:
+        keep = set(cases[:max(1, int(round(frac * len(cases))))])
+        sub = [t[t["case_id"].isin(keep)].reset_index(drop=True) for t in tables]
+        n_events = sum(len(t) for t in sub)
+        times = []
+        for run in range(n_timed + 1):
+            t0 = time.perf_counter()
+            discover_dfg(apply_mapping_vectorized(sub, config))
+            if run:
+                times.append(time.perf_counter() - t0)
+        rows.append(dict(fraction=frac, cases=len(keep), events=n_events, mean_s=float(np.mean(times)),
+                         sd_s=float(np.std(times, ddof=1)), events_per_s=float(np.mean([n_events / t for t in times]))))
+    df = pd.DataFrame(rows)
+    x, y = np.log10(df["events"]), np.log10(df["mean_s"])
+    (b, a_), cov = np.polyfit(x, y, 1, cov=True)
+    r2 = 1 - ((y - (a_ + b * x)) ** 2).sum() / ((y - y.mean()) ** 2).sum()
+    df.to_csv(OUT / "bpi_scaling.csv", index=False)
+    (OUT / "bpi_scaling_fit.json").write_text(json.dumps(dict(slope=float(b), se=float(np.sqrt(cov[0, 0])),
+                                                              r2=float(r2)), indent=2) + "\n")
+    print("bpi scaling done", flush=True)
+
+
 def write_environment():
     env = dict(python=platform.python_version(), platform=platform.platform(), processor=platform.processor(),
                cpu_count=os.cpu_count(), recorded_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -496,7 +569,8 @@ def write_environment():
 
 
 EXPERIMENTS = {"timing": exp_timing, "memory": exp_memory, "quality": exp_quality,
-               "workflows": exp_workflows, "loc": exp_loc, "bpi": exp_bpi}
+               "workflows": exp_workflows, "loc": exp_loc, "bpi": exp_bpi,
+               "bpi_scaling": exp_bpi_scaling}
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)

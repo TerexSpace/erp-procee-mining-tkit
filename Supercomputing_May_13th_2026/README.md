@@ -43,6 +43,21 @@ pdflatex coverletter.tex
 Requires a TeX Live installation with the LaTeX extra, science and font packages
 (for example `texlive-latex-extra`, `texlive-science`, `texlive-fonts-recommended`, `cm-super`).
 
+## Reproducing the results (revision 1)
+
+From the repository root, with the package and `pm4py` installed:
+
+```bash
+python experiments/revision_r1.py all            # timing, memory, quality, workflows, loc, bpi
+python experiments/revision_r1.py bpi_scaling    # BPI 2019 case subsets
+python experiments/revision_r1_figures.py        # scaling slopes and Figure 2
+python experiments/architecture_figure.py        # Figure 1
+python experiments/bpi2019_filter_stats.py <BPI_Challenge_2019.xes>   # counts before and after the filter
+```
+
+Results are written to `experiments/results/revision1/`, together with the
+software versions and machine they were measured on (`environment.json`).
+
 ---
 
 ## Key Reframing (vs. Previous Rejected Versions)
