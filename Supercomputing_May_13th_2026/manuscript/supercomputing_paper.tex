@@ -7,55 +7,103 @@
 % Scope: High-performance computing, parallel/distributed systems,
 %        scalable algorithms, performance analysis, scientific computing tools
 %
-% Based on conference contribution presented at:
-% International High-Performance Computing Conference
-% Spain, July 2-9, 2026
-%
 % Revision history:
 %   v1.0  2025-01-01  SPE (Wiley) submission — rejected (scope fit)
-%   v2.0  2026-01-01  EJISDC (Wiley) — revision round
 %   v3.0  2026-05-13  Reframed for Journal of Supercomputing (this version)
 % ============================================================================
 
-\documentclass[twocolumn]{svjour3}
+%\documentclass[pdflatex,sn-basic]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
+\documentclass[pdflatex,sn-mathphys-num]{sn-jnl}% Basic Springer Nature Reference Style/Chemistry Reference Style
 
-% Journal of Supercomputing uses Springer svjour3 class
-\smartqed
-\usepackage[utf8]{inputenc}
-\usepackage[T1]{fontenc}
-\usepackage[numbers,sort&compress]{natbib}
-\usepackage{graphicx}
-\usepackage{amsmath}
-\usepackage{amssymb}
-\usepackage{booktabs}
-\usepackage{hyperref}
-\usepackage{url}
-\usepackage{xcolor}
-\usepackage{float}
-\usepackage{subcaption}
-\usepackage{listings}
-\usepackage{algorithm}
-\usepackage{algpseudocode}
-\usepackage{multirow}
-\usepackage{siunitx}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 
-% Code listing style
-\lstdefinestyle{python}{
-    language=Python,
-    basicstyle=\ttfamily\footnotesize,
-    breaklines=true,
-    frame=single,
-    backgroundcolor=\color{gray!8},
-    keywordstyle=\color{blue}\bfseries,
-    commentstyle=\color{green!50!black},
-    stringstyle=\color{red!60!black},
-    numbers=left,
-    numberstyle=\tiny\color{gray},
-    numbersep=5pt
-}
+% % Journal of Supercomputing uses Springer svjour3 class
+% %\smartqed
+%%\usepackage[utf8]{inputenc}
+%%\usepackage[T1]{fontenc}
+%\usepackage[numbers,sort&compress]{natbib}
+%%\usepackage{graphicx}
+%%\usepackage{amsmath}
+%\usepackage{amsthm}
+%%\newtheorem{theorem}{Theorem} % 
+%\usepackage{amssymb}
+%\usepackage{booktabs}
+%\usepackage{hyperref}
+%\usepackage{url}
+%\usepackage{xcolor}
+%\usepackage{float}
+%\usepackage{subcaption}
+%\usepackage{listings}
+%\usepackage{algorithm}
+%\usepackage{algpseudocode}
+%\usepackage{multirow}
+%\usepackage{siunitx}
+%\usepackage{pgfplots}
+%\pgfplotsset{compat=1.18}
 
+\usepackage{graphicx}%
+\usepackage{multirow}%
+\usepackage{amsmath,amssymb,amsfonts}%
+\usepackage{amsthm}%
+\usepackage{mathrsfs}%
+\usepackage[title]{appendix}%
+\usepackage{xcolor}%
+\usepackage{textcomp}%
+\usepackage{manyfoot}%
+\usepackage{booktabs}%
+\usepackage{algorithm}%
+\usepackage{algorithmicx}%
+\usepackage{algpseudocode}%
+\usepackage{listings}%
+%%%%
+
+%%%%%=============================================================================%%%%
+%%%%  Remarks: This template is provided to aid authors with the preparation
+%%%%  of original research articles intended for submission to journals published 
+%%%%  by Springer Nature. The guidance has been prepared in partnership with 
+%%%%  production teams to conform to Springer Nature technical requirements. 
+%%%%  Editorial and presentation requirements differ among journal portfolios and 
+%%%%  research disciplines. You may find sections in this template are irrelevant 
+%%%%  to your work and are empowered to omit any such section if allowed by the 
+%%%%  journal you intend to submit to. The submission guidelines and policies 
+%%%%  of the journal take precedence. A detailed User Manual is available in the 
+%%%%  template package for technical guidance.
+%%%%%=============================================================================%%%%
+
+%% as per the requirement new theorem styles can be included as shown below
+\theoremstyle{thmstyleone}%
+\newtheorem{theorem}{Theorem}%  meant for continuous numbers
+%%\newtheorem{theorem}{Theorem}[section]% meant for sectionwise numbers
+%% optional argument [theorem] produces theorem numbering sequence instead of independent numbers for Proposition
+\newtheorem{proposition}[theorem]{Proposition}% 
+%%\newtheorem{proposition}{Proposition}% to get separate numbers for theorem and proposition etc.
+
+\theoremstyle{thmstyletwo}%
+\newtheorem{example}{Example}%
+\newtheorem{remark}{Remark}%
+
+\theoremstyle{thmstylethree}%
+\newtheorem{definition}{Definition}%
+
+\raggedbottom
+%%\unnumbered% uncomment this for unnumbered level heads
+
+\graphicspath{{./Figures/}}
+ 
+% % Code listing style
+% \lstdefinestyle{python}{
+%     language=Python,
+%     basicstyle=\ttfamily\footnotesize,
+%     breaklines=true,
+%     frame=single,
+%     backgroundcolor=\color{gray!8},
+%     keywordstyle=\color{blue}\bfseries,
+%     commentstyle=\color{green!50!black},
+%     stringstyle=\color{red!60!black},
+%     numbers=left,
+%     numberstyle=\tiny\color{gray},
+%     numbersep=5pt
+% }
+% 
 \lstdefinestyle{json}{
     basicstyle=\ttfamily\footnotesize,
     breaklines=true,
@@ -68,51 +116,58 @@
        {1}{{{\color{blue}1}}}{1}
 }
 
-% ============================================================================
-\journalname{The Journal of Supercomputing}
-% ============================================================================
+% % ============================================================================
+% % \journalname{}
+% % ============================================================================
+%  
 
 \begin{document}
 
-\title{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems}
+\title[ERP-ProcessMiner: Scalable ERP Event Log Mining]{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems}
+  
+% % \authorrunning{A. Ospanov et al.}
+% % 
+% % \institute{ 
+% %    A.~Ospanov \at
+% %    School of Computer Engineering, Astana IT University, \\
+% %    Mangilik El C1, Astana 010000, Kazakhstan \\
+% %    \email{a.ospanov@astanait.edu.kz} \quad
+% %    ORCID: \href{https://orcid.org/0009-0004-3834-130X}{0009-0004-3834-130X}
+% %    \and
+% %    A.~Ospanov, A.~Zhumadillayeva \at
+% %    Department of Computer and Software Engineering, \\
+% %    L.N.~Gumilyov Eurasian National University, \\
+% %    Satpaev Str. 2, Astana 010008, Kazakhstan \\
+% %    ORCID (Zhumadillayeva): \href{https://orcid.org/0000-0003-1042-0415}{0000-0003-1042-0415}
+% %    \and
+% %    P.~Alonso-Jord\'{a} \at
+% %    Department of Computer Systems and Computation, \\
+% %    School of Informatics, Universitat Polit\`{e}cnica de Val\`{e}ncia, \\
+% %    Camino de Vera s/n, 46022 Valencia, Spain \\
+% %    \email{palonso@upv.es} \quad
+% %    ORCID: \href{https://orcid.org/0000-0002-6882-6592}{0000-0002-6882-6592}
+% % }
 
+\author[1]{\fnm{Almas} \sur{Ospanov}}\email{a.ospanov@astanait.edu.kz}
 
+\author*[2]{\fnm{Pedro} \sur{Alonso-Jordá}}\email{palonso@upv.es}
+%\equalcont{These authors contributed equally to this work.}
 
-\titlerunning{ERP-ProcessMiner: Scalable ERP Event Log Mining}
+\author[3]{\fnm{Ainur} \sur{Zhumadillayeva}}\email{zhumadillayeva\_ak@enu.kz}
+%\equalcont{These authors contributed equally to this work.}
 
-\author{A.~Ospanov\textsuperscript{1,2} \and P.~Alonso-Jord\'{a}\textsuperscript{3} \and A.~Zhumadillayeva\textsuperscript{2}}
+\affil[1]{\orgdiv{School of Computer Engineering}, \orgname{Astana IT University}, \orgaddress{\street{Mangilik El C1}, \city{Astana 010000}, \country{Kazakhstan}}}
 
-\authorrunning{A. Ospanov et al.}
+\affil[2]{\orgdiv{Department of Information Systems and Computation}, \orgname{Universitat Politècnica de València}, \orgaddress{\street{cno. de Vera s/n}, \city{46022 Valencia}, \country{Spain}}}
 
-\institute{
-  A.~Ospanov \at
-  School of Computer Engineering, Astana IT University, \\
-  Mangilik El C1, Astana 010000, Kazakhstan \\
-  \email{a.ospanov@astanait.edu.kz} \quad
-  ORCID: \href{https://orcid.org/0009-0004-3834-130X}{0009-0004-3834-130X}
-  \and
-  A.~Ospanov, A.~Zhumadillayeva \at
-  Department of Computer and Software Engineering, \\
-  L.N.~Gumilyov Eurasian National University, \\
-  Satpaev Str. 2, Astana 010008, Kazakhstan \\
-  ORCID (Zhumadillayeva): \href{https://orcid.org/0000-0003-1042-0415}{0000-0003-1042-0415}
-  \and
-  P.~Alonso-Jord\'{a} \at
-  Department of Computer Systems and Computation, \\
-  School of Informatics, Universitat Polit\`{e}cnica de Val\`{e}ncia, \\
-  Camino de Vera s/n, 46022 Valencia, Spain \\
-  \email{palonso@upv.es} \quad
-  ORCID: \href{https://orcid.org/0000-0002-6882-6592}{0000-0002-6882-6592}
-}
-
-\date{Received: 13 May 2026}
-
-\maketitle
+\affil[3]{\orgdiv{Department of Computer and Software Engineering}, \orgname{L.N.~Gumilyov Eurasian National University}, \orgaddress{\street{Satpaev Str. 2}, \city{Astana 010008}, \country{Kazakhstan}}}
+% 
+% \date{}
 
 % ============================================================================
 % ABSTRACT
 % ============================================================================
-\begin{abstract}
+\abstract{
 Process mining extracts actionable behavioral models from event logs captured by
 enterprise systems, yet the dominant computational bottleneck lies not in the
 mining algorithms themselves but in the \emph{ERP-to-event-log extraction
@@ -139,18 +194,19 @@ shows that vectorized ETL has resolved the original Python-loop bottleneck:
 mapping now runs at 187,000--345,000~ev/s and DFG construction at
 290,000--420,000~ev/s, a ratio of only 1.2--1.8$\times$.
 The DFG discovery kernel supports $O(1)$-per-event
-streaming updates, making it suitable for real-time ERP analytics.
+streaming updates, making it suitable for real-time ERP analytics.}
 
 \keywords{
-  Process mining \and
-  Event log extraction \and
-  ERP systems \and
-  Scalable algorithms \and
-  High-throughput data pipelines \and
-  Computational complexity \and
+  Process mining,
+  Event log extraction,
+  ERP systems,
+  Scalable algorithms,
+  High-throughput data pipelines,
+  Computational complexity,
   Open-source toolkit
 }
-\end{abstract}
+
+\maketitle
 
 % ============================================================================
 % 1. INTRODUCTION
@@ -167,6 +223,7 @@ discover how their processes \emph{actually} execute, identify deviations from
 normative models, and quantify performance bottlenecks. The potential for
 continuous operational intelligence drawn directly from ERP audit trails has
 attracted significant research and industrial investment~\cite{Reinkemeyer2020ProcessMiningPractice}.
+Recent systematic reviews confirm that machine learning and hybrid optimisation techniques are increasingly embedded in modern ERP platforms to enable predictive analytics and operational automation~\cite{ospanov2025erpml}.
 
 \subsection{The Preprocessing Bottleneck}
 
@@ -266,6 +323,7 @@ examine duplicate activity handling arising from ERP state machines.
 \citet{bano2022eventlog} propose ML-based schema mapping, requiring database
 access privileges unavailable in CSV-export scenarios common in practice.
 \citet{schuster2022data} demonstrate domain-knowledge-driven transformations.
+The emergence of IoT-enabled warehouse monitoring has further expanded the ERP event-log extraction landscape, with continuous sensor streams feeding directly into ERP-integrated decision systems~\cite{ospanov2025iot_sist,ospanov2025iot_ijict}.
 
 Object-centric process mining~\cite{vanderaalst2021objectcentric} generalizes
 the paradigm to multiple interrelated case notions (orders, products,
@@ -389,14 +447,14 @@ constant factors determined by dictionary hash operations.
 \Ensure DFG $G = (A, E, \mathit{freq}, \mathit{dur})$
 \State $G \gets \text{empty DiGraph}$
 \For{each trace $\sigma \in \mathcal{L}$}
-  \For{$i \gets 0$ \textbf{to} $|\sigma| - 2$}
+  \For{$i \gets 0 \textbf{ to } \lvert\sigma\rvert - 2$}
     \State $a \gets \sigma[i].\mathit{activity}$;
     \quad $b \gets \sigma[i{+}1].\mathit{activity}$
     \State $\delta \gets \sigma[i{+}1].\mathit{timestamp} - \sigma[i].\mathit{timestamp}$
     \State $G.\mathit{edges}[(a,b)].\mathit{freq} \mathrel{+}= 1$
     \State $G.\mathit{edges}[(a,b)].\mathit{dur\_sum} \mathrel{+}= \delta.\mathit{total\_seconds}()$
   \EndFor
-\EndFor
+  \EndFor
 \For{each $(a,b) \in G.\mathit{edges}$}  \Comment{$O(|E|)$ finalization}
   \State $G.\mathit{edges}[(a,b)].\mathit{dur\_avg} \gets \mathit{dur\_sum} / \mathit{freq}$
   \If{$G.\mathit{edges}[(a,b)].\mathit{freq} < f_{\min}$}
@@ -475,7 +533,7 @@ log conversion, concatenation), whereas the declarative schema adds one
   \caption{Executable preprocessing lines of code (LOC) vs. schema complexity.
     Blank lines and comments excluded. Verified against supplementary scripts.}
   \label{tab:loc}
-  \resizebox{\columnwidth}{!}{%
+  %\resizebox{\columnwidth}{!}{%
   \begin{tabular}{lrrc}
     \toprule
     \textbf{Scenario} & \textbf{ERP-PM} & \textbf{Custom ETL} & \textbf{Reduction} \\
@@ -488,7 +546,8 @@ log conversion, concatenation), whereas the declarative schema adds one
     \midrule
     \textbf{Average}         & 15 & 24  & \textbf{37.7\%}  \\
     \bottomrule
-  \end{tabular}}
+  \end{tabular}
+  %}
 \end{table}
 
 Beyond raw LOC, the configuration approach separates \emph{concern of intent}
@@ -723,7 +782,7 @@ component level: the \texttt{apply\_mapping} (ETL) step and the
     that vectorized ETL has resolved the original row-iteration bottleneck.}
   \label{tab:profiling}
   \footnotesize
-  \resizebox{\columnwidth}{!}{%
+  %\resizebox{\columnwidth}{!}{%
   \begin{tabular}{rrrr}
     \toprule
     \textbf{Events} &
@@ -736,7 +795,8 @@ component level: the \texttt{apply\_mapping} (ETL) step and the
     79{,}442  & 304{,}563 & 416{,}578 & 1.37$\times$ \\
     397{,}327 & 186{,}482 & 292{,}242 & 1.57$\times$ \\
     \bottomrule
-  \end{tabular}}
+  \end{tabular}
+  %}
 \end{table}
 
 With the vectorized ETL implementation, the DFG algorithm achieves
@@ -787,7 +847,7 @@ probability and 5\% repeat probability).
   \caption{Process discovery quality vs. dataset scale (default noise $\approx$15\%).
     Both tools use the Heuristics Miner. Precision = 1.000 for both throughout.}
   \label{tab:quality}
-  \resizebox{\columnwidth}{!}{%
+  %\resizebox{\columnwidth}{!}{%
   \begin{tabular}{lcccc}
     \toprule
     \textbf{Cases} & \textbf{ERP-PM Fit.} & \textbf{pm4py Fit.} & \textbf{Gap} & \textbf{ERP-PM F} \\
@@ -800,7 +860,8 @@ probability and 5\% repeat probability).
     \midrule
     \textbf{Average} & \textbf{0.973} & \textbf{0.983} & \textbf{0.010} & \textbf{0.986} \\
     \bottomrule
-  \end{tabular}}
+  \end{tabular}
+  %}
 \end{table}
 
 Two observations are noteworthy. First, \textbf{both tools achieve precision
@@ -828,7 +889,7 @@ which downloads and preprocesses the dataset automatically.
 % Run: python experiments/bpi2019_realworld.py
 % Then replace the \input below with the content of:
 %   experiments/results/rq_realworld_bpi2019_latex.tex
-\input{../../experiments/results/rq_realworld_bpi2019_latex.tex}
+\input{rq_realworld_bpi2019_latex.tex}
 
 Three findings merit emphasis.  First, the declarative four-entry
 configuration processes the full three-table extract (794,591 events,
@@ -887,6 +948,7 @@ the DFG accumulation step (Algorithm~\ref{alg:dfg}, lines 2--7) supports
 $O(1)$-per-event online updates, enabling integration with message queues
 (Apache Kafka, AWS Kinesis) for real-time process monitoring without
 full log materialization.
+Blockchain-enabled ERP warehouse integrations that combine IoT measurement capture with ML-based reconciliation workflows~\cite{ospanov2026blockchain} represent a deployment class where such streaming preprocessing is directly applicable.
 
 \subsection{Discovery Quality Trade-offs}
 
@@ -965,33 +1027,37 @@ targeting $\sim$4$\times$ speedup on 8-core nodes, (3) streaming DFG
 updates for Kafka integration, and (4) BPI Challenge~2017 (O2C) validation
 (BPI~2019 P2P complete; Section~\ref{sec:rq5}).
 
-\begin{acknowledgements}
-The authors thank the open-source communities behind pm4py, pandas,
-NetworkX, and Graphviz whose libraries underpin ERP-ProcessMiner.
-The authors are grateful to the 4TU.ResearchData centre for providing
+\bmhead{Acknowledgements}
+
+This publication is part of grant Programa PROMETEO 2023 (CIPROM/2022/20) by Conselleria de Innovación, Universidades, Ciencia y Sociedad Digital from the Generalitat Valenciana,
+and also by PID2023-146569NB-C21, funded by MCIN/AEI/10.13039/501100011033, by {\em ``ERDF A way of making Europe''}.
+
+%The authors thank the open-source communities behind pm4py, pandas,
+%NetworkX, and Graphviz whose libraries underpin ERP-ProcessMiner.
+The authors are also grateful to the 4TU.ResearchData centre for providing
 public access to the BPI Challenge datasets.
-\end{acknowledgements}
 
-\textbf{Funding:} This research did not receive any specific grant from funding
-agencies in the public, commercial, or not-for-profit sectors.
-
-\textbf{Conflict of Interest:} The author declares no conflicts of interest.
-
-\textbf{Data Availability:} Source code and experimental scripts are available upon reasonable request to the corresponding author.
-
-\textbf{Author Contributions:} A.~Ospanov: Conceptualization, Methodology,
-Software, Formal Analysis, Investigation, Writing (original draft), Visualization.
-P.~Alonso-Jord\'{a}: Supervision, Writing (review \& editing).
-A.~Zhumadillayeva: Supervision, Writing (review \& editing).
-
-\textbf{Generative AI Disclosure:} GitHub Copilot was used for code
-autocompletion during toolkit development. All scientific claims, experimental
-design, and manuscript text were authored by the human author.
-
+%% \textbf{Funding:} This research did not receive any specific grant from funding
+%% agencies in the public, commercial, or not-for-profit sectors.
+%% 
+%% \textbf{Conflict of Interest:} The author declares no conflicts of interest.
+%% 
+%% \textbf{Data Availability:} Source code and experimental scripts are available upon reasonable request to the corresponding author.
+%% 
+%% \textbf{Author Contributions:} A.~Ospanov: Conceptualization, Methodology,
+%% Software, Formal Analysis, Investigation, Writing (original draft), Visualization.
+%% P.~Alonso-Jord\'{a}: Supervision, Writing (review \& editing).
+%% A.~Zhumadillayeva: Supervision, Writing (review \& editing).
+%% 
+%% \textbf{Generative AI Disclosure:} GitHub Copilot was used for code
+%% autocompletion during toolkit development. All scientific claims, experimental
+%% design, and manuscript text were authored by the human author.
+%% 
 % ============================================================================
 % REFERENCES
 % ============================================================================
-\bibliographystyle{plainnat}
+%\bibliographystyle{sn-basic}
 \bibliography{references}
 
 \end{document}
+

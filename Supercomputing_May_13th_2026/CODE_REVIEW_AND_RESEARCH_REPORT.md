@@ -177,84 +177,20 @@ URL: https://data.4tu.nl/articles/dataset/BPI_Challenge_2019/12715853
 **Previous rejection reasons resolved:**
 
 - SPE: "Not novel enough for software engineering" → Now a systems/performance paper
-- EJISDC: "ICT4D scope too narrow" → ICT4D framing removed entirely
 - COR: "Not an OR paper" → Not submitted to COR
-
----
-
-## CONFERENCE POSTER GUIDANCE (HPC Spain 2026)
-
-The poster at `poster/poster.tex` is designed for A0 (841×1189mm), portrait.
-Print specifications:
-
-- Resolution: 300 DPI minimum
-- Font size at print scale: ~24pt body text (legible at 1.5m)
-- Color profile: CMYK for print (adjust in LaTeX with `\usepackage[cmyk]{xcolor}`)
-
-Key talking points during poster session:
-
-1. **Start with the memory/cost story** — cloud tier savings resonate with
-   HPC practitioners immediately
-2. **Show the log-log scalability plot** — slope 1.003 is the core result
-3. **Mention the streaming angle** — O(1) per-event DFG update is the future
-   work hook
-4. **Have the GitHub URL ready** — QR code or printed URL
-
----
-
-## CONFERENCE PRESENTATION GUIDANCE (20 min + 5 min Q&A)
-
-The presentation at `presentation/presentation.tex` has 20 slides + 2 backup slides.
-
-**Suggested timing:**
-| Slides | Section | Time |
-|--------|---------|------|
-| 1–2 | Title + Outline | 1 min |
-| 3–4 | Motivation | 3 min |
-| 5–6 | Architecture | 3 min |
-| 7–9 | Complexity Analysis | 4 min |
-| 10–14 | Results (RQ1–RQ4) | 6 min |
-| 15–16 | HPC Implications | 2 min |
-| 17–19 | Summary + Future + Availability | 1 min |
-| 20 | Thank You | — |
-
-**Anticipated questions and answers:**
-
-**Q: Why not use BPI Challenge real data?**
-A: "We're currently in contact with two manufacturing organizations in Kazakhstan
-for case study access. The synthetic data is calibrated to BPI Challenge-style
-noise levels, and we've cited the BPI 2019 dataset as our validation target."
-
-**Q: Can you run this in parallel on HPC nodes?**
-A: "Stage 2 (per-table extraction) is embarrassingly parallel. Amdahl's law
-predicts ~4× speedup on 8-core nodes. We have a prototype dask implementation
-as future work."
-
-**Q: Why implement Heuristics Miner instead of Inductive Miner?**
-A: "Educational transparency — the source is readable and pedagogically
-accessible. For production, the pm4py_adapter provides Inductive Miner on top
-of our efficient preprocessing pipeline."
-
-**Q: What's the overhead of the JSON validation?**
-A: "O(T) where T is table count, which is O(1) relative to n. In practice
-< 1ms. It's a fixed cost that prevents O(n) wasted work on invalid schemas."
 
 ---
 
 ## NEXT STEPS CHECKLIST
 
-Priority order before conference (July 2):
+Priority order before submission:
 
 - [x] Create Supercomputing_May_13th_2026/ folder
 - [x] Write Journal of Supercomputing manuscript
-- [x] Write conference poster
-- [x] Write conference presentation
 - [ ] **FIX BUG**: Replace fabricated fitness values in comparative_study.py
 - [ ] **FIX BUG**: Fix token replay produced/consumed counting
 - [ ] Run extended benchmarks (10K, 50K events)
 - [ ] Run noise-level experiments (0%, 15%, 30%)
 - [ ] Generate all figures at 300 DPI
 - [ ] Verify Zenodo archive is public
-- [ ] Print poster (order from print shop by June 25)
-- [ ] Practice talk 3× with timer
-- [ ] Submit to Journal of Supercomputing (target: July 15 after conference)
+- [ ] Submit to Journal of Supercomputing

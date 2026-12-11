@@ -1,7 +1,5 @@
 # SUBMISSION INFORMATION — Journal of Supercomputing (Springer)
 
-# Based on conference contribution: HPC Spain, July 2–9, 2026
-
 # Prepared: May 13, 2026
 
 ## Journal Details
@@ -21,7 +19,7 @@
 
 ## Article Type
 
-Regular Research Article (post-conference extended version)
+Regular Research Article
 
 ## Title
 
@@ -63,13 +61,6 @@ Almas Ospanov
 - Affiliation 1: Astana IT University, School of Software Engineering
 - Affiliation 2: L.N. Gumilyov Eurasian National University, Dept. of CS&SE
 
-## Conference Connection
-
-This paper extends a contribution presented at the International
-High-Performance Computing Conference (HPC Spain 2026), July 2–9, 2026.
-Journal submission adds: formal complexity proofs, extended benchmarks at
-50,000 events, and noise-level discovery quality analysis.
-
 ## Cover Letter Template
 
 See COVER_LETTER.md in this directory.
@@ -81,7 +72,6 @@ See COVER_LETTER.md in this directory.
 | Previous Venue | Rejection Reason                        | Fix Applied                                  |
 | -------------- | --------------------------------------- | -------------------------------------------- |
 | Wiley SPE      | Scope: "not sufficiently novel for SPE" | Reframed as HPC/scalable systems paper       |
-| EJISDC         | ICT4D focus too narrow                  | Removed ICT4D framing entirely               |
 | Computers & OR | Not an OR paper                         | Replaced with computational complexity angle |
 
 ## Critical Strengthening Actions for This Version
@@ -109,7 +99,6 @@ on noise-free P2P data is ~0.76, which is the correct figure used in the paper.
 - [ ] Generate figures at 300 DPI
 - [ ] Verify all DOIs in references.bib resolve
 - [ ] Confirm Zenodo DOI 10.5281/zenodo.17739837 is public
-- [ ] Add conference proceedings reference once published
 - [ ] Check svjour3.cls availability in TeX installation
 - [ ] Generate PDF and check figure quality
 - [ ] Run spell check on LaTeX source
