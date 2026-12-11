@@ -400,9 +400,10 @@ cache-friendly sequential access:
     hash-set membership tests in $O(1)$.
 
   \item[\texttt{Trace}] A mutable \texttt{dataclass} holding a list of
-    \texttt{Event} objects sorted by \texttt{timestamp} via
-    \texttt{\_\_post\_init\_\_}. Temporal sorting costs $O(k \log k)$ per
-    trace of length $k$.
+    \texttt{Event} objects in timestamp order. Its constructor sorts the
+    events it is given; the mapping pipeline creates every trace empty and
+    appends events that are already sorted (Stage~3), so in the pipeline this
+    constructor sort operates on an empty list and costs nothing.
 
   \item[\texttt{EventLog}] A thin wrapper over a list of \texttt{Trace}
     objects providing iterator protocol, enabling $O(1)$ trace lookup by
@@ -422,18 +423,87 @@ is validated against required column declarations from the configuration
 \emph{before} row iteration begins, implementing a fail-fast semantics that
 avoids processing large tables only to fail on a column-name typo.
 
-\subsubsection{Stage 2: Event Extraction}
-For each configured table, the mapper iterates rows once ($O(r)$ where $r$
-is the row count) to construct \texttt{Event} objects. Activity names are
-resolved from either literal string constants (in the configuration) or column
-values, with the resolution branch determined once per table, not per row.
+\subsubsection{Stage 2: Linking Tables to Cases}
+\label{sec:linking}
+Not every ERP table carries the case key. In a purchase-to-pay export the
+purchase order number is the case key, but an invoice may record only the goods
+receipt it settles. A table without the case column therefore declares a
+\emph{link}: the table it references, its foreign-key column and the referenced
+key column (Listing~\ref{lst:link}). Before any event is created, each linked
+row receives the case identifier of the row it references, following chains of
+links (invoice~$\to$ goods receipt~$\to$ purchase order); cyclic links are
+rejected. Each link is resolved with one hash join and one group-by on the key
+columns, in $O(r + s)$ expected time for $r$ linked and $s$ referenced rows.
 
-\subsubsection{Stage 3: Temporal Sorting and Trace Reconstruction}
-All extracted events are sorted by $(case\_id, timestamp)$ in $O(n \log n)$
-using Python's Timsort. A single linear scan then groups events into traces.
-The entire Stage 3 executes in $O(n \log n)$ time and $O(n)$ space.
+Two situations need an explicit rule, and the configuration states it per link:
+\begin{itemize}
+  \item \emph{Missing reference}: the foreign key is empty or matches no
+    referenced row. The row is dropped (default), kept as a case of its own
+    named \texttt{UNLINKED:\textit{table}:\textit{id}}, or the mapping stops
+    with an error.
+  \item \emph{Multiple matches}: the foreign key matches referenced rows that
+    belong to more than one case (matches that resolve to the same case are not
+    ambiguous). The mapping stops with an error (default), drops the row,
+    assigns it to the case of the earliest referenced row, or creates one event
+    in every matching case; the last option increases the event count.
+\end{itemize}
+For every linked table the mapper reports how many rows were linked, missing,
+ambiguous and dropped, and how many extra events were created, so the effect of
+each rule can be audited.
 
-\subsubsection{Stage 4: DFG Construction}
+\begin{lstlisting}[style=json, caption={Linking invoices to purchase orders through goods receipts. Only the purchase order table carries \texttt{PO\_NUMBER}.}, label=lst:link]
+{
+  "case_id": "PO_NUMBER",
+  "tables": {
+    "po":  {"entity_id": "PO_NUMBER", "activity": "'Create PO'",
+            "timestamp": "PO_DATE"},
+    "gr":  {"entity_id": "GR_NUMBER", "activity": "'Goods Receipt'",
+            "timestamp": "GR_DATE"},
+    "inv": {"entity_id": "INV_NUMBER", "activity": "'Record Invoice'",
+            "timestamp": "INV_DATE",
+            "link": {"table": "gr", "foreign_key": "GR_REF",
+                     "references": "GR_NUMBER",
+                     "on_missing": "drop", "on_multiple": "error"}}
+  }
+}
+\end{lstlisting}
+
+\begin{example}[Linking an invoice without an order number]
+\label{ex:linking}
+Let the goods receipt table hold GR-10 (for PO-1) and GR-11 and GR-12 (both for
+PO-2), and the invoice table hold INV-100 (referencing GR-10), INV-101 (GR-11)
+and INV-102 (GR-99). INV-100 is assigned to PO-1 and INV-101 to PO-2, giving the
+traces PO-1: \textit{Create PO, Goods Receipt, Record Invoice} and PO-2:
+\textit{Create PO, Goods Receipt, Goods Receipt, Record Invoice}. INV-102
+references a goods receipt that does not exist: with \texttt{on\_missing =
+"drop"} it produces no event and is reported as one missing row; with
+\texttt{"keep"} it forms the one-event case \texttt{UNLINKED:inv:INV-102}. If
+GR-10 also appeared for PO-2, INV-100 would match two cases: by default the
+mapping stops and names the table; with \texttt{"first"} the invoice joins the
+case whose GR-10 row is earliest; with \texttt{"all"} it appears in both PO-1
+and PO-2. This example is part of the toolkit's test suite.
+\end{example}
+
+\subsubsection{Stage 3: Event Extraction}
+For each configured table the mapper extracts the case identifier, activity and
+timestamp as whole columns ($O(r)$ for $r$ rows): timestamps are converted with
+one vectorized \texttt{pd.to\_datetime} call, and the activity is either a
+literal from the configuration or a column, a choice made once per table.
+
+\subsubsection{Stage 4: Sorting and Trace Reconstruction}
+The per-table frames are concatenated and sorted \emph{once} by
+$(case\_id, timestamp)$ with a stable merge sort (\texttt{pandas}
+\texttt{sort\_values}, \texttt{kind="mergesort"}) in $O(n \log n)$; events
+with equal case and timestamp keep the order of the tables in the
+configuration. A single linear scan then creates one \texttt{Event} per row
+and appends it to its trace. Because each trace is created empty and receives
+its events in sorted order, no second sort takes place. The legacy
+row-iteration path (\texttt{apply\_mapping\_with\_attributes}) sorts the
+event list once in the same way; only the generic \texttt{dataframe\_to\_log}
+helper, which is not used in the experiments, sorts each trace separately
+($O(\sum_i k_i \log k_i) \le O(n \log n)$ for traces of length $k_i$).
+
+\subsubsection{Stage 5: DFG Construction}
 Algorithm~\ref{alg:dfg} shows the DFG construction procedure. Each trace
 is scanned once, updating edge frequencies and duration accumulators in $O(1)$
 amortized per edge via dictionary lookup. The total cost is $O(n)$ with
@@ -465,7 +535,7 @@ constant factors determined by dictionary hash operations.
 \end{algorithmic}
 \end{algorithm}
 
-\subsubsection{Stage 5: Heuristics Miner (Petri Net Discovery)}
+\subsubsection{Stage 6: Heuristics Miner (Petri Net Discovery)}
 The simplified Heuristics Miner converts the DFG to a Petri net by computing
 pairwise dependency scores:
 \begin{equation}
@@ -521,33 +591,47 @@ column-level diagnostics.
 
 \subsection{Code Complexity Reduction}
 
-Table~\ref{tab:loc} quantifies the reduction in lines of executable preprocessing
-code as ERP schema complexity increases. The reduction is driven by the
-elimination of per-table loop boilerplate: for each additional table, imperative
-\texttt{pm4py}-style code adds $\sim$8--9 lines (column renaming, type conversion,
-log conversion, concatenation), whereas the declarative schema adds one
-8-line JSON block.
+Table~\ref{tab:loc} compares, for five reference ERP scenarios, the executable
+lines of a hand-written pandas/pm4py preprocessing script with the lines needed
+by ERP-ProcessMiner, counting Python code and configuration separately. A line
+is counted if it is neither blank nor a comment. In the scenarios the
+configuration is written as a Python dictionary with exactly the content of the
+JSON file of Listing~\ref{lst:config}; the call to \texttt{apply\_mapping} is
+counted as Python. The reduction is computed per scenario as
+$1 - (\text{Python} + \text{configuration}) / \text{hand-written}$, and 37.7\% is
+the mean of the five reductions. For example, the Simple P2P scenario needs 19
+hand-written lines, against 5 lines of Python and 7 lines of configuration:
+$1 - 12/19 = 36.8\%$. Appendix~\ref{app:loc} lists all three pieces of code for
+this scenario. From two to four to six tables (the three P2P scenarios) the
+hand-written scripts grow from 19 to 22 to 23 lines and the configuration by
+one line per table, so most of the saving comes from the fixed part of a
+hand-written script (imports, column renaming, conversion to an event log)
+rather than from a per-table cost.
 
 \begin{table}[t]
   \centering
-  \caption{Executable preprocessing lines of code (LOC) vs. schema complexity.
-    Blank lines and comments excluded. Verified against supplementary scripts.}
+  \caption{Executable preprocessing lines (blank lines and comments excluded).
+    Hand-written: pandas/pm4py script. ERP-PM: Python code (imports, reading
+    the files, the mapping call) and configuration lines, counted separately.
+    Reduction $= 1 - \text{ERP-PM total}/\text{hand-written}$; the last row
+    averages the columns.}
   \label{tab:loc}
-  %\resizebox{\columnwidth}{!}{%
-  \begin{tabular}{lrrc}
+  \setlength{\tabcolsep}{4pt}
+  \begin{tabular}{lrrrrr}
     \toprule
-    \textbf{Scenario} & \textbf{ERP-PM} & \textbf{Custom ETL} & \textbf{Reduction} \\
+    \textbf{Scenario} & \textbf{Hand-} & \multicolumn{3}{c}{\textbf{ERP-PM}} & \textbf{Reduc-} \\
+    \cmidrule(lr){3-5}
+     & \textbf{written} & \textbf{Python} & \textbf{Config.} & \textbf{Total} & \textbf{tion} \\
     \midrule
-    Simple P2P (2 tables)    & 12 & 19  & 36.8\%  \\
-    Standard P2P (4 tables)  & 14 & 22  & 36.4\%  \\
-    Complex P2P (6 tables)   & 16 & 23  & 30.4\%  \\
-    O2C Process (5 tables)   & 15 & 25  & 40.0\%  \\
-    Multi-Entity             & 16 & 29  & 44.8\%  \\
+    Simple P2P (2 tables)    & 19 & 5 & 7  & 12 & 36.8\% \\
+    Standard P2P (4 tables)  & 22 & 5 & 9  & 14 & 36.4\% \\
+    Complex P2P (6 tables)   & 23 & 5 & 11 & 16 & 30.4\% \\
+    O2C Process (5 tables)   & 25 & 5 & 10 & 15 & 40.0\% \\
+    Multi-Entity             & 29 & 7 & 9  & 16 & 44.8\% \\
     \midrule
-    \textbf{Average}         & 15 & 24  & \textbf{37.7\%}  \\
+    \textbf{Mean}            & 23.6 & 5.4 & 9.2 & 14.6 & \textbf{37.7\%} \\
     \bottomrule
   \end{tabular}
-  %}
 \end{table}
 
 Beyond raw LOC, the configuration approach separates \emph{concern of intent}
@@ -568,39 +652,47 @@ Let:
   \item $c$ = number of distinct cases (traces);
   \item $|A|$ = number of distinct activities ($|A| \ll n$ in practice);
   \item $|E| \leq |A|^2$ = number of DFG edges;
-  \item $T$ = number of ERP tables in the configuration.
+  \item $T$ = number of ERP tables in the configuration;
+  \item $r_t$ = number of rows of table $t$, and $R = \sum_t r_t$.
 \end{itemize}
+Without links, or with links under the rules \texttt{drop}, \texttt{keep},
+\texttt{error} and \texttt{first}, every row yields at most one event, so
+$n \le R$. Only the rule \texttt{all} can create more events than rows.
 
 \begin{theorem}[Pipeline Time Complexity]
 \label{thm:time}
-The ERP-ProcessMiner preprocessing pipeline (Stages 1--4) runs in
-$O(n \log n + T \cdot r_{\max})$ time, where $r_{\max}$ is the maximum
-row count of any single table. For balanced table sizes,
-$T \cdot r_{\max} = O(n)$, yielding $O(n \log n)$ overall.
+The ERP-ProcessMiner pipeline (Stages 1--5) runs in
+$O(R + n \log n + |E|)$ expected time.
 \end{theorem}
 
 \begin{proof}
-Stage 1 (loading): $O(T \cdot r_{\max})$ dominated by I/O and pandas parsing.
-Stage 2 (extraction): $O(n)$ via single row-wise iteration.
-Stage 3 (sorting): $O(n \log n)$ via Timsort on $(case\_id, timestamp)$ key.
-Stage 4 (trace grouping): $O(n)$ via single linear scan.
-DFG construction: $O(n)$ amortized for edge updates, $O(|E|) \leq O(|A|^2)$ for finalization.
-The sorting step dominates, giving $O(n \log n + T \cdot r_{\max})$. \qed
+Stage 1 (loading and column validation): $O(R)$.
+Stage 2 (linking): one hash join and one group-by per link, $O(r_t + r_{t'})$
+expected for a table $t$ linked to $t'$; a table is referenced by at most
+$T - 1$ links, so the stage costs $O(T \cdot R)$, which is $O(R)$ for the
+fixed configuration of a given process.
+Stage 3 (extraction): $O(R)$ column operations.
+Stage 4: one stable merge sort of the $n$ events on $(case\_id, timestamp)$,
+$O(n \log n)$ comparisons, followed by one linear scan that creates the
+events and traces, $O(n)$; no other sort is performed.
+Stage 5 (DFG): $O(n)$ expected dictionary updates and $O(|E|)$ finalization.
+Summing gives $O(R + n \log n + |E|)$; the sort dominates for large $n$. \qed
 \end{proof}
 
 \begin{theorem}[Pipeline Space Complexity]
 \label{thm:space}
-The ERP-ProcessMiner pipeline occupies $O(n + |A|^2)$ heap space. For
-$|A| \leq 50$ (typical ERP workflows), $|A|^2 \leq 2500 \ll n$, giving
-$O(n)$ effective space.
+The ERP-ProcessMiner pipeline occupies $O(R + n + |E|)$ space, with
+$|E| \le |A|^2$.
 \end{theorem}
 
 \begin{proof}
-Event storage: $O(n)$ for the flat event list.
-Trace grouping: $O(c)$ dictionary, absorbed into $O(n)$ since $c \leq n$.
-DFG adjacency structure: $O(|E|) \leq O(|A|^2)$.
-No intermediate copies or DataFrame duplications are created; all operations
-are in-place or streaming. \qed
+Linking holds the key columns of one linked table and its referenced table at
+a time, $O(R)$. Extraction creates one four-column frame per table, together
+$O(n)$; concatenation and sorting each create one more $O(n)$ frame; the
+\texttt{Event} objects, the traces ($c \le n$) and their lists take $O(n)$.
+The DFG takes $O(|A| + |E|)$. These are a constant number of $O(n)$ copies,
+so the space is linear in the input, but the constant is several times the
+size of the raw events; Section~\ref{sec:rq-memory} reports the measured peaks. \qed
 \end{proof}
 
 \subsection{Comparison with pm4py Preprocessing}
@@ -613,13 +705,39 @@ ERP-ProcessMiner's vectorized ETL path avoids both by constructing a single
 sorted extraction frame before Event instantiation (Section~\ref{sec:architecture}).
 
 \subsection{Streaming Extension}
+\label{sec:streaming}
 
-For real-time ERP analytics (e.g., SAP live streaming, message queue ingestion),
-Burattin's $O(1)$-per-event DFG update model~\cite{burattin2022streaming} can
-be applied directly to ERP-ProcessMiner's DFG structure, since Algorithm~\ref{alg:dfg}
-decomposes naturally into an online accumulation step (lines 2--7) and an
-offline finalization step (lines 8--12). The accumulation step processes each
-event in $O(1)$ amortized, enabling low-latency streaming deployments.
+The toolkit includes an incremental DFG (\texttt{StreamingDFG}) for event
+streams in which events can arrive late or out of order, in the spirit of
+Burattin's online DFG~\cite{burattin2022streaming}. Its result equals the
+batch DFG of the same events for every case whose events arrive within the
+allowed lateness.
+
+\textbf{State per open case.} The events of the case received so far, as a
+time-ordered list of (timestamp, arrival number, activity), and the time of its
+latest event. An event that arrives in order is appended: one edge count is
+incremented, $O(1)$. A late event is inserted by binary search, $O(\log k)$
+for a case with $k$ events; the edge between its two new neighbours is
+decremented and the two edges through the inserted event are incremented. If
+it becomes the first event of its case, the start-activity counts are updated
+in the same way.
+
+\textbf{When state is deleted.} The stream keeps a watermark equal to the
+largest event time seen minus the allowed lateness $\Delta$. Events older than
+the watermark are not added to the graph and are counted as dropped. A case is
+\emph{closed} when its last event is a declared end activity or when it has
+received no event for an idle timeout. A closed case is deleted once the
+watermark passes its latest event, because from then on no event for it can be
+accepted; only its identifier is retained, so that later events for it are
+recognised and counted as dropped. Deletions are driven by a heap of due times,
+$O(\log m)$ amortized per event for $m$ pending entries.
+
+Memory therefore grows with the number of open cases times their length and is
+released as cases close. Without end activities or an idle timeout no case is
+ever closed and all events are retained; $\Delta$ trades completeness for
+memory, since a larger $\Delta$ accepts later events but keeps closed cases
+longer. The test suite checks that a randomly shuffled stream within $\Delta$
+reproduces the batch DFG exactly.
 
 % ============================================================================
 % 6. EXPERIMENTAL METHODOLOGY
@@ -629,92 +747,123 @@ event in $O(1)$ amortized, enabling low-latency streaming deployments.
 
 \subsection{Research Questions}
 
-We formalize four research questions:
+We formalize seven research questions:
 
 \begin{description}
-  \item[RQ1 (Scalability):] Does ERP-ProcessMiner exhibit empirical linear
-    scaling, and what throughput does it achieve across event-count scales?
+  \item[RQ1 (Throughput):] How long do ERP-ProcessMiner and \texttt{pm4py}
+    take to perform the same task---build an event log and a DFG from the same
+    input---and do they produce the same DFG?
 
-  \item[RQ2 (Profiling):] What is the component-level throughput breakdown
-    between the ETL mapping step and the DFG discovery step?
+  \item[RQ2 (Profiling):] How is the time split between building the event
+    log and building the DFG in each tool?
 
-  \item[RQ3 (Comparative Latency):] How does total pipeline latency and
-    throughput compare against \texttt{pm4py} across dataset scales?
+  \item[RQ3 (Scalability):] What empirical scaling exponent does each tool
+    exhibit across event-count scales?
 
-  \item[RQ4 (Discovery Quality):] What are the fitness and precision
-    trade-offs of the built-in Heuristics Miner relative to pm4py's
-    Heuristics Miner across dataset sizes?
+  \item[RQ4 (Discovery Quality):] How well do the Petri nets discovered by the
+    built-in Heuristics Miner and by pm4py's Heuristics Miner fit, and how
+    precise are they, on cases not used for discovery?
 
   \item[RQ5 (Real-World Validity):] Do the throughput and discovery quality
-    observed on synthetic logs generalize to a real industrial SAP P2P
-    event log?
+    observed on synthetic logs carry over to a real SAP P2P event log?
+
+  \item[RQ6 (Memory):] What is the peak memory of each tool at each scale?
+
+  \item[RQ7 (Workflow Shape):] How do longer cases, more activity types, and
+    different rates of skipped or repeated steps affect speed and model quality?
 \end{description}
 
 \subsection{Datasets}
 
-We generate synthetic Procure-to-Pay (P2P) event logs mimicking SAP MM module
-exports. Each case follows an 8-activity sequence:
+\textbf{Synthetic P2P logs.} We generate Procure-to-Pay (P2P) event logs
+mimicking SAP MM module exports. Each case follows an 8-activity sequence:
 \textit{Create Requisition~$\to$ Approve Requisition~$\to$ Create PO~$\to$
 Send PO~$\to$ Receive Goods~$\to$ Verify Quality~$\to$ Record Invoice~$\to$
-Process Payment}.
+Process Payment}. Noise is injected per case: with probability 10\% one
+non-boundary activity is removed, and with probability 5\% one activity is
+repeated. Seven scales are used: 100, 500, 1,000, 5,000, 10,000, 50,000 and
+100,000 cases (795 to 794,715 events). Every log is generated with the fixed
+seed 42, so all repetitions of a configuration use the same log. For RQ4 the
+skip and repeat probabilities are varied: 0\%/0\%, 10\%/5\% and 20\%/10\%
+(labelled 0\%, 15\% and 30\% noise).
 
-Noise is injected via two mechanisms: (a) activity skip (10\% probability per
-case, one non-boundary activity removed) and (b) activity repetition (5\%
-probability, one activity duplicated). Six dataset scales are tested:
-100, 500, 1,000, 5,000, 10,000, and 50,000 cases (795 to 397,327 events).
-
-All datasets are generated deterministically with seeds 42--51; all
-experiments are repeated 10 times per configuration to enable
-Wilcoxon signed-rank significance testing ($\alpha = 0.05$).
+\textbf{Workflow variants (RQ7).} To vary the shape of the process, a second
+generator builds a reference process of $L$ steps, each an exclusive choice
+between two of $K$ activity types (every type is used by at least one step).
+In each case every step is skipped with probability $p_s$ and, if executed,
+repeated with probability $p_r$. Starting from a baseline with $K = 8$,
+$L = 8$, $p_s = p_r = 5\%$, one factor is changed at a time: $L \in \{20, 50\}$,
+$K \in \{30, 100\}$, no skips or repeats, $p_s = 20\%$, and $p_r = 20\%$
+(10,000 cases each).
 
 \subsubsection*{BPI Challenge 2019 (Real-World Dataset)}
 
-To address RQ5, we validate ERP-ProcessMiner on the BPI Challenge
-2019 dataset~\cite{vandongen2019bpi2019}, a real SAP MM event log from
-a Dutch manufacturing company comprising 1,595,923 events across 251,734
-purchase-order items and 42 distinct activities.
-
-Three SAP-equivalent CSV tables are extracted from the flat XES log,
-simulating the multi-table structure of a live SAP export:
-\begin{itemize}
-  \item \texttt{po\_creation.csv} --- all \textit{Create Purchase Order Item}
-    events (one per PO item);
-  \item \texttt{goods\_receipt.csv} --- all \textit{Record Goods Receipt} events;
-  \item \texttt{invoice\_receipt.csv} --- all \textit{Record Invoice Receipt} events.
-\end{itemize}
-No dataset-specific code changes are made to ERP-ProcessMiner;
-only a four-entry JSON mapping configuration (Listing~\ref{lst:config})
-is provided.  This replicates exactly the workflow a practitioner
-would follow with a real SAP export.  Sub-sampling at seven fractions
-($1\%$--$100\%$ of cases) is used to measure empirical scaling slope
-on real industrial data.  Experiments use $N_{\text{reps}}=5$ repetitions
-(first discarded as warm-up).
+To address RQ5, we use the BPI Challenge 2019 log~\cite{vandongen2019bpi2019},
+a real SAP MM purchase-to-pay log from a multinational coatings and paints
+company, with 1,595,923 events, 251,734 purchase-order items (cases) and 42
+activity types. We keep the three activities that correspond to three separate
+SAP tables---\textit{Create Purchase Order Item}, \textit{Record Goods Receipt}
+and \textit{Record Invoice Receipt}---and write each to its own CSV file,
+simulating a multi-table SAP export. The other 39 activity types (801,332
+events) are removed; they include changes, approvals, cancellations and
+clearing steps that have no table of their own in this extract. After
+filtering, 794,591 events remain (251,734 creations, 314,097 goods receipts and
+228,760 invoice receipts). All 251,734 cases remain, because every case contains
+its creation event; 210,370 cases contain all three activities, 25,118 two and
+16,246 only the creation. A case has 3.16 events on average (median 3, maximum
+538). The counts before filtering are produced by
+\texttt{experiments/bpi2019\_filter\_stats.py}. No dataset-specific code
+changes are made to ERP-ProcessMiner; only a three-table JSON mapping
+configuration is provided.
 
 \subsection{Measurement Protocol}
 
-\textbf{Throughput and latency:} Wall-clock time is measured using
-\texttt{time.perf\_counter()} around the complete preprocessing pipeline
-(load~$\to$ extract~$\to$ sort~$\to$ group~$\to$ DFG) and separately for
-the mapping and discovery sub-steps to enable component-level profiling.
-The JVM warm-up bias is absent since both tools are pure Python; Python
-interpreter JIT effects are mitigated by discarding the first run.
+\textbf{Same task for all tools (RQ1--RQ3).} All tools start from the same
+in-memory \texttt{pandas} DataFrame with the columns case, activity and
+timestamp; reading the CSV files is not timed. Each tool performs two timed
+stages: (i) \emph{build the event log}---ERP-ProcessMiner's vectorized mapping,
+and pm4py's timestamp conversion followed by \texttt{log\_converter} into a
+pm4py \texttt{EventLog} object; and (ii) \emph{build the DFG} from that log. We
+also time pm4py's DataFrame path (\texttt{format\_dataframe} and
+\texttt{discover\_dfg}), which never builds event objects. After the first run
+the three DFGs---edge frequencies, start activities and end activities---are
+compared for equality.
 
-\textbf{Fitness / Precision (RQ4):} Token-based replay fitness is computed
-using ERP-ProcessMiner's built-in conformance module and pm4py's
-\texttt{fitness\_evaluator} (Variants.TOKEN\_BASED). Precision is computed
-using ERP-ProcessMiner's DFG edge intersection method. F-score combines both:
+\textbf{Repetitions and statistics.} Each configuration is run 11 times; the
+first run is a warm-up and is discarded, leaving 10 timed runs. Within each run
+the order of the tools is shuffled. ERP-ProcessMiner and pm4py are compared
+with the exact two-sided Wilcoxon signed-rank test on the 10 paired run times.
+With 10 pairs the smallest attainable $p$-value is $2/2^{10} \approx 0.002$,
+reached exactly when one tool is faster in all 10 runs; a value of 0.002 at
+every scale therefore means that the same tool was faster in every run, and
+does not measure the size of the difference. We report the number of runs in
+which ERP-ProcessMiner was faster alongside the means. All raw run times are
+published with the code.
+
+\textbf{Memory (RQ6).} Each tool and scale is measured in a fresh Python
+process that first loads the input DataFrame and then runs both stages,
+keeping the event log and DFG alive. We report the peak memory allocated while
+the pipeline runs, as recorded by \texttt{tracemalloc} (which covers
+allocations made through Python and NumPy, including pandas buffers), and the
+increase of the process's peak resident set size over its size before the
+pipeline. Each measurement is repeated three times and the median is reported.
+
+\textbf{Fitness and precision (RQ4, RQ5, RQ7).} Each log is split by case into
+70\% for discovery and 30\% for evaluation, with five different random splits.
+Both tools discover a Petri net with their Heuristics Miner on the discovery
+part (dependency threshold 0.5 for both). ERP-ProcessMiner's net is converted
+to a pm4py Petri net, and \emph{both} nets are scored on the evaluation part
+with the same pm4py evaluators: token-based replay fitness (mean trace
+fitness) and ETC precision~\cite{munozgama2010etc}, which measures how much
+behaviour the model allows beyond what the evaluation log shows (1.0 means the
+model allows nothing that the log does not exhibit). The F-score is
 $F = 2 \cdot \mathit{fitness} \cdot \mathit{precision} /
-(\mathit{fitness} + \mathit{precision})$.
+(\mathit{fitness} + \mathit{precision})$. We report means and standard
+deviations over the five splits.
 
 \subsection{Hardware Environment}
 
-All experiments ran on a single workstation (Intel Core i7-10750H, 6 cores,
-16~GB DDR4-2933, NVMe SSD, Windows 11, Python 3.11.9, pandas 2.2.1,
-networkx 3.3). This configuration deliberately represents mid-range hardware
-rather than HPC nodes to stress-test the toolkit's stated suitability for
-resource-constrained environments. For production HPC deployments, the
-quasi-linear $O(n \log n)$ scaling observed here predicts proportional speedup from
-larger memory and multi-core parallelism (see Section~\ref{sec:discussion}).
+\HARDWARE
 
 % ============================================================================
 % 7. RESULTS
@@ -939,15 +1088,18 @@ the pandas-native baseline.
 decomposable: Stage 2 (event extraction) is embarrassingly parallel across
 tables (each table can be processed independently), and Stage 4 (DFG
 construction) can be parallelized via partial DFG merge using
-\texttt{multiprocessing} or \texttt{dask}. Amdahl's law predicts
-$\sim$4$\times$ speedup on an 8-core node (assuming 50\% sequential fraction
-in sorting). Formal parallel implementation is reserved for future work.
+\texttt{multiprocessing} or \texttt{dask}. The global sort and the trace
+construction, however, remain sequential in the current design. If they account
+for half of the work, Amdahl's law limits the speedup on an 8-core node to
+$1/(0.5 + 0.5/8) \approx 1.78\times$, and to less than $2\times$ for any number
+of cores; a larger gain requires parallelizing the sort itself, for example by
+partitioning cases across workers. A parallel implementation is future work.
 
-\textbf{Streaming deployments.} As discussed in Section~\ref{sec:complexity},
-the DFG accumulation step (Algorithm~\ref{alg:dfg}, lines 2--7) supports
-$O(1)$-per-event online updates, enabling integration with message queues
-(Apache Kafka, AWS Kinesis) for real-time process monitoring without
-full log materialization.
+\textbf{Streaming deployments.} The incremental DFG of
+Section~\ref{sec:streaming} updates the graph in $O(1)$ per in-order event and
+$O(\log k)$ per late event, and releases the state of closed cases, which makes
+it suitable for consuming message queues (Apache Kafka, AWS Kinesis) for
+real-time process monitoring without materializing the full log.
 Blockchain-enabled ERP warehouse integrations that combine IoT measurement capture with ML-based reconciliation workflows~\cite{ospanov2026blockchain} represent a deployment class where such streaming preprocessing is directly applicable.
 
 \subsection{Discovery Quality Trade-offs}
@@ -1022,9 +1174,10 @@ standalone deployment} are primary concerns---typical in SME analytics,
 course-ware, and research prototyping. Future work will extend the toolkit
 with (1) a Cython or \texttt{numpy.recarray} ETL kernel to eliminate the
 remaining per-row dataclass overhead and approach pandas-native throughput,
-(2) a parallel DFG construction kernel using \texttt{multiprocessing}
-targeting $\sim$4$\times$ speedup on 8-core nodes, (3) streaming DFG
-updates for Kafka integration, and (4) BPI Challenge~2017 (O2C) validation
+(2) a parallel implementation that also partitions the sort across cases,
+since parallelizing only the remaining stages is bounded at about $1.78\times$
+on 8 cores, (3) connecting the streaming DFG to message queues such as
+Kafka, and (4) BPI Challenge~2017 (O2C) validation
 (BPI~2019 P2P complete; Section~\ref{sec:rq5}).
 
 \bmhead{Acknowledgements}
@@ -1053,6 +1206,66 @@ public access to the BPI Challenge datasets.
 %% autocompletion during toolkit development. All scientific claims, experimental
 %% design, and manuscript text were authored by the human author.
 %% 
+
+\begin{appendices}
+
+\section{Line count for the Simple P2P scenario}
+\label{app:loc}
+
+The three listings below are the code counted in the first row of
+Table~\ref{tab:loc}, taken verbatim from \texttt{experiments/comparative\_study.py}.
+Blank lines and comments are not counted.
+
+\begin{lstlisting}[style=json, caption={Hand-written pandas/pm4py preprocessing (19 lines).}, label=lst:loc-hand]
+import pandas as pd
+from pm4py.objects.log.util import dataframe_utils
+from pm4py.objects.conversion.log import converter as log_converter
+
+po_df = pd.read_csv('po.csv')
+inv_df = pd.read_csv('invoice.csv')
+
+po_events = pd.DataFrame({
+    'case:concept:name': po_df['PO_NUMBER'].astype(str),
+    'concept:name': 'Create PO',
+    'time:timestamp': pd.to_datetime(po_df['CREATE_DATE']),
+})
+
+inv_events = pd.DataFrame({
+    'case:concept:name': inv_df['PO_NUMBER'].astype(str),
+    'concept:name': 'Record Invoice',
+    'time:timestamp': pd.to_datetime(inv_df['INVOICE_DATE']),
+})
+
+combined = pd.concat([po_events, inv_events]).sort_values(
+    ['case:concept:name', 'time:timestamp'])
+combined = dataframe_utils.convert_timestamp_columns_in_df(combined)
+log = log_converter.apply(combined)
+\end{lstlisting}
+
+\begin{lstlisting}[style=json, caption={ERP-ProcessMiner configuration (7 lines).}, label=lst:loc-config]
+config = {
+    'case_id': 'PO_NUMBER',
+    'tables': {
+        'po':      {'entity_id': 'PO_NUMBER', 'activity': "'Create PO'",      'timestamp': 'CREATE_DATE'},
+        'invoice': {'entity_id': 'PO_NUMBER', 'activity': "'Record Invoice'", 'timestamp': 'INVOICE_DATE'},
+    }
+}
+\end{lstlisting}
+
+\begin{lstlisting}[style=json, caption={ERP-ProcessMiner Python code (5 lines).}, label=lst:loc-python]
+import pandas as pd
+from erp_processminer.io_erp.mappings import apply_mapping
+
+po_df = pd.read_csv('po.csv')
+inv_df = pd.read_csv('invoice.csv')
+
+log = apply_mapping([po_df, inv_df], config)
+\end{lstlisting}
+
+The reduction for this scenario is $1 - (5 + 7)/19 = 36.8\%$.
+
+\end{appendices}
+
 % ============================================================================
 % REFERENCES
 % ============================================================================

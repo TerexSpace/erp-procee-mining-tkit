@@ -49,6 +49,51 @@ dfg, start_acts, end_acts = directly_follows.discover_dfg(event_log)
 graphs.visualize_dfg(dfg, start_acts, end_acts, output_file="dfg")
 ```
 
+### Tables without the case key
+
+A table that does not carry the case column can reach it through a table it
+references. Here the invoice records only the goods receipt it settles:
+
+```python
+config = {
+    "case_id": "PO_NUMBER",
+    "tables": {
+        "po":  {"entity_id": "PO_NUMBER", "activity": "'Create PO'", "timestamp": "PO_DATE"},
+        "gr":  {"entity_id": "GR_NUMBER", "activity": "'Goods Receipt'", "timestamp": "GR_DATE"},
+        "inv": {"entity_id": "INV_NUMBER", "activity": "'Record Invoice'", "timestamp": "INV_DATE",
+                "link": {"table": "gr", "foreign_key": "GR_REF", "references": "GR_NUMBER",
+                         "on_missing": "drop", "on_multiple": "error"}},
+    },
+}
+report = {}
+event_log = mappings.apply_mapping([po_df, gr_df, inv_df], config, report)
+print(report["inv"])   # rows, linked_rows, missing_rows, ambiguous_rows, rows_dropped, ...
+```
+
+`on_missing` (`drop`, `keep`, `error`) decides what happens to a row whose
+reference matches nothing; `on_multiple` (`error`, `drop`, `first`, `all`)
+decides what happens when it matches more than one case. Links can be chained.
+See `src/erp_processminer/io_erp/linking.py` for the exact rules.
+
+### Streaming DFG with late events
+
+```python
+from datetime import timedelta
+from erp_processminer.discovery.streaming import StreamingDFG
+
+stream = StreamingDFG(allowed_lateness=timedelta(hours=1),
+                      end_activities={"Process Payment"},
+                      idle_timeout=timedelta(days=30))
+for case_id, activity, timestamp in events:      # in arrival order
+    stream.add(case_id, activity, timestamp)
+stream.edges            # directly-follows counts
+stream.late_events_dropped, stream.open_cases
+```
+
+Late events within `allowed_lateness` are inserted in time order and the graph
+is corrected; a case's state is deleted once it is closed and the watermark has
+passed its last event.
+
 ### Command-line interface
 
 ```bash
