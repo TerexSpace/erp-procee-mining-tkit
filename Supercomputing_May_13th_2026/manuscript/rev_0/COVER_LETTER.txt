@@ -20,11 +20,6 @@ Our contributions are:
    5.6–13.3% and eliminates unvalidated schema assumptions;
 4. A fully reproducible package archived at Zenodo (DOI: 10.5281/zenodo.17739837).
 
-The paper extends a conference contribution presented at the International HPC
-Conference, Spain, July 2–9, 2026. The journal extension adds formal complexity
-proofs, 50,000-event benchmarks, noise-level discovery quality analysis, and a
-streaming DFG update discussion.
-
 The results are directly relevant to cloud-native and HPC-adjacent analytics
 workloads where memory tier costs and predictable scaling are primary concerns.
 At the measured constant of 0.84 MB/1,000 events, a 50M-event nightly enterprise

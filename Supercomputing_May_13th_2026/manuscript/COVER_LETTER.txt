@@ -1,50 +1,80 @@
-Dear Editor,
+Prof. Pedro Alonso-Jordá
+Department of Information Systems and Computation
+Universitat Politècnica de València
+Camino de Vera s/n, 46022 Valencia, Spain
+Email: palonso@upv.es
+22 September 2026
 
-I am pleased to submit the manuscript "ERP-ProcessMiner: A Lightweight, Scalable
-Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning
-Systems" for consideration in The Journal of Supercomputing.
+To:
+Editor-in-Chief
+The Journal of Supercomputing
+Springer
 
-This work addresses a critical but underexplored computational bottleneck in
-enterprise analytics: the ERP-to-event-log extraction pipeline that must precede
-any process mining analysis. While process mining algorithms (discovery,
-conformance, enhancement) have received extensive attention, the preprocessing
-stage—involving multi-table relational joins, temporal sorting, and trace
-reconstruction—has no published complexity analysis or throughput benchmarks.
+Dear Editor-in-Chief,
 
-Our contributions are:
-1. A formally analyzed pipeline with O(n log n) time and O(n) space complexity
-   (Theorems 1 and 2 with proofs);
-2. Empirical benchmarks confirming linear scaling from 100 to 50,000 events, with
-   a 34.9% lower peak memory footprint vs. the state-of-the-art pm4py library;
-3. A declarative JSON configuration interface that reduces preprocessing code by
-   5.6–13.3% and eliminates unvalidated schema assumptions;
-4. A fully reproducible package archived at Zenodo (DOI: 10.5281/zenodo.17739837).
+We are pleased to submit our original research manuscript titled
+“ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log
+Mining from Enterprise Resource Planning Systems” for consideration for
+publication in The Journal of Supercomputing. The manuscript is co-authored by
+Almas Ospanov, Pedro Alonso-Jordá, and Ainur Zhumadillayeva.
 
-The paper extends a conference contribution presented at the International HPC
-Conference, Spain, July 2–9, 2026. The journal extension adds formal complexity
-proofs, 50,000-event benchmarks, noise-level discovery quality analysis, and a
-streaming DFG update discussion.
+While process mining has become essential for extracting actionable behavioral
+models from Enterprise Resource Planning (ERP) systems, the dominant
+computational bottleneck lies in the ERP-to-event-log extraction pipeline
+(multi-table joining, temporal sorting, and trace reconstruction). To address
+this critical operational bottleneck, our work presents ERP-ProcessMiner, an
+open-source Python toolkit designed for high-throughput event log extraction and
+process discovery with the following highlights:
 
-The results are directly relevant to cloud-native and HPC-adjacent analytics
-workloads where memory tier costs and predictable scaling are primary concerns.
-At the measured constant of 0.84 MB/1,000 events, a 50M-event nightly enterprise
-batch requires ~42 GB peak—fitting within a single HPC node where pm4py's 64.5 GB
-would require a more expensive configuration.
+-   Formal Complexity Bounds: We establish formal proofs demonstrating O(n log n)
+    time complexity and O(n) space complexity for the complete processing
+    pipeline.
 
-The toolkit is freely available under the MIT license at:
-https://github.com/TerexSpace/erp-process-mining-tkit
+-   High-Throughput Vectorized ETL: Through vectorized operations,
+    ERP-ProcessMiner achieves throughputs of 114,921 to 186,814 events per
+    second, delivering a statistically significant 1.64–2.20× speedup over the
+    state-of-the-art pm4py library (p = 0.002).
 
-This manuscript has not been submitted elsewhere and contains no previously
-published material.
+-   Declarative Schema Configuration: We introduce a declarative JSON
+    configuration interface that eliminates repetitive imperative code, reducing
+    executable preprocessing code by an average of 37.7% across reference ERP
+    scenarios.
 
-I declare no conflicts of interest. I am the sole author; no funding was received.
+-   Industrial Real-World Validation: Evaluation on the BPI Challenge 2019
+    dataset (SAP MM P2P, comprising 794,591 events across 251,734 cases)
+    demonstrates a throughput of 124,237 events/second (2.29× faster than pm4py)
+    and confirms an empirical scaling slope of 1.107 ± 0.029, demonstrating
+    O(n log n) scaling on industrial data without code modifications.
 
-I look forward to the reviewers' feedback.
+-   Real-Time Streaming Capability: The directly-follows graph (DFG) discovery
+    kernel supports O(1)-per-event streaming updates, making it suitable for
+    low-latency, real-time enterprise analytics.
+
+We think our work directly aligns with the scope of the journal by addressing
+critical computational efficiency, high-throughput memory management, and
+algorithmic scalability challenges in enterprise data processing pipelines.
+Specifically, our study bridges high-performance data engineering and scalable
+process analytics by providing formal complexity proofs, rigorous performance
+profiling, and streaming capabilities tailored for HPC-adjacent and
+resource-constrained computing environments.
+
+In addition, we confirm that:
+
+1.  This manuscript is original, has not been published previously, and is not
+    currently under consideration for publication in any other journal or
+    conference.
+
+2.  All listed authors have reviewed, approved, and agreed to the submission of
+    this manuscript.
+
+3.  There are no conflicts of interest to declare regarding this submission.
+
+Thank you for considering our manuscript for publication in The Journal of
+Supercomputing. We look forward to hearing from you.
 
 Sincerely,
 
-Almas Ospanov
-Astana IT University
-Mangilik El C1, Astana 010000, Kazakhstan
-a.ospanov@astanait.edu.kz
-ORCID: 0009-0004-3834-130X
+Prof. Pedro Alonso-Jordá (Corresponding Author)
+Department of Information Systems and Computation
+Universitat Politècnica de València, Spain
+Email: palonso@upv.es

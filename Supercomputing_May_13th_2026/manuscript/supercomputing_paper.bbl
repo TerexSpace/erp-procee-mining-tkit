@@ -1,96 +1,303 @@
-\begin{thebibliography}{12}
-\providecommand{\natexlab}[1]{#1}
-\providecommand{\url}[1]{\texttt{#1}}
-\expandafter\ifx\csname urlstyle\endcsname\relax
-  \providecommand{\doi}[1]{doi: #1}\else
-  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+%% BioMed_Central_Bib_Style_v1.01
 
-\bibitem[Bano and Weske(2022)]{bano2022eventlog}
-Dorina Bano and Mathias Weske.
-\newblock Automated event log extraction from {ERP} systems.
-\newblock In \emph{Proceedings of the 4th International Conference on Process
-  Mining ({ICPM})}, pages 72--79. IEEE, 2022.
+\begin{thebibliography}{16}
+% BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
+\ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
+\ifx \binits  \undefined \def \binits#1{#1}\fi
+\ifx \bauthor  \undefined \def \bauthor#1{#1}\fi
+\ifx \batitle  \undefined \def \batitle#1{#1}\fi
+\ifx \bjtitle  \undefined \def \bjtitle#1{#1}\fi
+\ifx \bvolume  \undefined \def \bvolume#1{\textbf{#1}}\fi
+\ifx \byear  \undefined \def \byear#1{#1}\fi
+\ifx \bissue  \undefined \def \bissue#1{#1}\fi
+\ifx \bfpage  \undefined \def \bfpage#1{#1}\fi
+\ifx \blpage  \undefined \def \blpage #1{#1}\fi
+\ifx \burl  \undefined \def \burl#1{\textsf{#1}}\fi
+\ifx \doiurl  \undefined \def \doiurl#1{\url{https://doi.org/#1}}\fi
+\ifx \betal  \undefined \def \betal{\textit{et al.}}\fi
+\ifx \binstitute  \undefined \def \binstitute#1{#1}\fi
+\ifx \binstitutionaled  \undefined \def \binstitutionaled#1{#1}\fi
+\ifx \bctitle  \undefined \def \bctitle#1{#1}\fi
+\ifx \beditor  \undefined \def \beditor#1{#1}\fi
+\ifx \bpublisher  \undefined \def \bpublisher#1{#1}\fi
+\ifx \bbtitle  \undefined \def \bbtitle#1{#1}\fi
+\ifx \bedition  \undefined \def \bedition#1{#1}\fi
+\ifx \bseriesno  \undefined \def \bseriesno#1{#1}\fi
+\ifx \blocation  \undefined \def \blocation#1{#1}\fi
+\ifx \bsertitle  \undefined \def \bsertitle#1{#1}\fi
+\ifx \bsnm \undefined \def \bsnm#1{#1}\fi
+\ifx \bsuffix \undefined \def \bsuffix#1{#1}\fi
+\ifx \bparticle \undefined \def \bparticle#1{#1}\fi
+\ifx \barticle \undefined \def \barticle#1{#1}\fi
+\bibcommenthead
+\ifx \bconfdate \undefined \def \bconfdate #1{#1}\fi
+\ifx \botherref \undefined \def \botherref #1{#1}\fi
+\ifx \url \undefined \def \url#1{\textsf{#1}}\fi
+\ifx \bchapter \undefined \def \bchapter#1{#1}\fi
+\ifx \bbook \undefined \def \bbook#1{#1}\fi
+\ifx \bcomment \undefined \def \bcomment#1{#1}\fi
+\ifx \oauthor \undefined \def \oauthor#1{#1}\fi
+\ifx \citeauthoryear \undefined \def \citeauthoryear#1{#1}\fi
+\ifx \endbibitem  \undefined \def \endbibitem {}\fi
+\ifx \bconflocation  \undefined \def \bconflocation#1{#1}\fi
+\ifx \arxivurl  \undefined \def \arxivurl#1{\textsf{#1}}\fi
+\csname PreBibitemsHook\endcsname
 
-\bibitem[Berti et~al.(2023)Berti, van Zelst, and Schuster]{berti2023pm4py}
-Alessandro Berti, Sebastiaan~J. van Zelst, and Daniel Schuster.
-\newblock {PM4Py}: A process mining library for {Python}.
-\newblock \emph{Software Impacts}, 17:\penalty0 100556, 2023.
-\newblock \doi{10.1016/j.simpa.2023.100556}.
+%%% 1
+\bibitem[\protect\citeauthoryear{van~der Aalst}{2016}]{vanderaalst2022handbook}
+\begin{bbook}
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bbtitle{Process Mining: Data Science in Action},
+\bedition{2nd} edn.
+\bpublisher{Springer},
+\blocation{Berlin, Heidelberg}
+(\byear{2016}).
+\doiurl{10.1007/978-3-662-49851-4}
+\end{bbook}
+\endbibitem
 
-\bibitem[Burattin(2022)]{burattin2022streaming}
-Andrea Burattin.
-\newblock Streaming process mining.
-\newblock In \emph{Process Mining Handbook}, volume 448 of \emph{Lecture Notes
-  in Business Information Processing}, pages 349--372. Springer, Cham, 2022.
-\newblock \doi{10.1007/978-3-031-08848-3_11}.
+%%% 2
+\bibitem[\protect\citeauthoryear{Reinkemeyer}{2020}]{Reinkemeyer2020ProcessMiningPractice}
+\begin{bbook}
+\bauthor{\bsnm{Reinkemeyer}, \binits{L.}}:
+\bbtitle{Process Mining in Action: Principles, Use Cases and Outlook}.
+\bpublisher{Springer},
+\blocation{Cham}
+(\byear{2020}).
+\doiurl{10.1007/978-3-030-40172-6}
+\end{bbook}
+\endbibitem
 
-\bibitem[Klinkm{\"u}ller et~al.(2021)Klinkm{\"u}ller, van Beest, and
-  Weber]{klinkmullerXES2021}
-Christopher Klinkm{\"u}ller, Nick R. T.~P. van Beest, and Ingo Weber.
-\newblock Xes software support.
-\newblock \emph{arXiv preprint}, 2021.
-\newblock arXiv:2109.08212.
+%%% 3
+\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2025}]{ospanov2025erpml}
+\begin{barticle}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
+\bauthor{\bsnm{Turymbetov}, \binits{T.}},
+\bauthor{\bsnm{Dyussekeyev}, \binits{K.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\batitle{Advancements in {ERP} systems through emerging technologies, machine
+  learning and hybrid optimization techniques}.
+\bjtitle{News of the National Academy of Sciences of the Republic of
+  Kazakhstan, Physico-Mathematical Series}
+\bvolume{1}(\bissue{353}),
+\bfpage{259}--\blpage{269}
+(\byear{2025})
+\doiurl{10.32014/2025.2518-1726.338}
+\end{barticle}
+\endbibitem
 
-\bibitem[Rafiei and van~der Aalst(2022)]{rafiei2022eventlog}
-Majid Rafiei and Wil M.~P. van~der Aalst.
-\newblock Handling duplicate activity labels in process mining.
-\newblock \emph{Journal on Data Semantics}, 11\penalty0 (3):\penalty0 167--184,
-  2022.
+%%% 4
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2023}]{berti2023pm4py}
+\begin{barticle}
+\bauthor{\bsnm{Berti}, \binits{A.}},
+\bauthor{\bsnm{Zelst}, \binits{S.J.}},
+\bauthor{\bsnm{Schuster}, \binits{D.}}:
+\batitle{{PM4Py}: A process mining library for {Python}}.
+\bjtitle{Software Impacts}
+\bvolume{17},
+\bfpage{100556}
+(\byear{2023})
+\doiurl{10.1016/j.simpa.2023.100556}
+\end{barticle}
+\endbibitem
 
-\bibitem[Reinkemeyer(2020)]{Reinkemeyer2020ProcessMiningPractice}
-Lars Reinkemeyer.
-\newblock \emph{Process Mining in Action: Principles, Use Cases and Outlook}.
-\newblock Springer, Cham, 2020.
-\newblock \doi{10.1007/978-3-030-40172-6}.
+%%% 5
+\bibitem[\protect\citeauthoryear{Klinkm{\"u}ller
+  et~al.}{2021}]{klinkmullerXES2021}
+\begin{botherref}
+\oauthor{\bsnm{Klinkm{\"u}ller}, \binits{C.}},
+\oauthor{\bsnm{Beest}, \binits{N.R.T.P.}},
+\oauthor{\bsnm{Weber}, \binits{I.}}:
+Xes software support.
+arXiv preprint
+(2021).
+arXiv:2109.08212
+\end{botherref}
+\endbibitem
 
-\bibitem[Schuster et~al.(2022)Schuster, van Zelst, and van~der
-  Aalst]{schuster2022data}
-Daniel Schuster, Sebastiaan~J. van Zelst, and Wil M.~P. van~der Aalst.
-\newblock Utilizing domain knowledge in data-driven process discovery: A
-  literature review.
-\newblock \emph{Computers \& Industry}, 137:\penalty0 103612, 2022.
-\newblock \doi{10.1016/j.compind.2022.103612}.
+%%% 6
+\bibitem[\protect\citeauthoryear{Rafiei and van~der
+  Aalst}{2022}]{rafiei2022eventlog}
+\begin{barticle}
+\bauthor{\bsnm{Rafiei}, \binits{M.}},
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\batitle{Handling duplicate activity labels in process mining}.
+\bjtitle{Journal on Data Semantics}
+\bvolume{11}(\bissue{3}),
+\bfpage{167}--\blpage{184}
+(\byear{2022})
+\end{barticle}
+\endbibitem
 
-\bibitem[Schuster et~al.(2023)Schuster, van Zelst, and van~der
-  Aalst]{schuster2022cortado}
-Daniel Schuster, Sebastiaan~J. van Zelst, and Wil M.~P. van~der Aalst.
-\newblock Cortado: A dedicated process mining tool for interactive process
-  discovery.
-\newblock \emph{SoftwareX}, 22:\penalty0 101373, 2023.
-\newblock \doi{10.1016/j.softx.2023.101373}.
+%%% 7
+\bibitem[\protect\citeauthoryear{Bano and Weske}{2022}]{bano2022eventlog}
+\begin{bchapter}
+\bauthor{\bsnm{Bano}, \binits{D.}},
+\bauthor{\bsnm{Weske}, \binits{M.}}:
+\bctitle{Automated event log extraction from {ERP} systems}.
+In: \bbtitle{Proceedings of the 4th International Conference on Process Mining
+  ({ICPM})},
+pp. \bfpage{72}--\blpage{79}.
+\bpublisher{IEEE}, \blocation{???}
+(\byear{2022})
+\end{bchapter}
+\endbibitem
 
-\bibitem[van~der Aalst(2016)]{vanderaalst2022handbook}
-Wil M.~P. van~der Aalst.
-\newblock \emph{Process Mining: Data Science in Action}.
-\newblock Springer, Berlin, Heidelberg, 2nd edition, 2016.
-\newblock \doi{10.1007/978-3-662-49851-4}.
+%%% 8
+\bibitem[\protect\citeauthoryear{Schuster et~al.}{2022}]{schuster2022data}
+\begin{barticle}
+\bauthor{\bsnm{Schuster}, \binits{D.}},
+\bauthor{\bsnm{Zelst}, \binits{S.J.}},
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\batitle{Utilizing domain knowledge in data-driven process discovery: A
+  literature review}.
+\bjtitle{Computers \& Industry}
+\bvolume{137},
+\bfpage{103612}
+(\byear{2022})
+\doiurl{10.1016/j.compind.2022.103612}
+\end{barticle}
+\endbibitem
 
-\bibitem[van~der Aalst(2019)]{vanderaalst2021objectcentric}
-Wil M.~P. van~der Aalst.
-\newblock Object-centric process mining: Dealing with divergence and
-  convergence in event data.
-\newblock In \emph{Software Engineering and Formal Methods}, volume 11724 of
-  \emph{Lecture Notes in Computer Science}, pages 3--25. Springer, Cham, 2019.
-\newblock \doi{10.1007/978-3-030-30446-1_1}.
+%%% 9
+\bibitem[\protect\citeauthoryear{Ospanov and
+  Zhumadillayeva}{2025}]{ospanov2025iot_sist}
+\begin{bchapter}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\bctitle{{IoT} and machine learning driven intelligent warehouse monitoring: An
+  expanded case study}.
+In: \bbtitle{Proceedings of the {IEEE} 5th International Conference on Smart
+  Information Systems and Technologies ({SIST})},
+pp. \bfpage{1}--\blpage{7}.
+\bpublisher{IEEE},
+\blocation{Astana, Kazakhstan}
+(\byear{2025}).
+\doiurl{10.1109/SIST61657.2025.11139273}
+\end{bchapter}
+\endbibitem
 
-\bibitem[van Dongen(2019)]{vandongen2019bpi2019}
-Boudewijn van Dongen.
-\newblock {BPI Challenge 2019}, 2019.
-\newblock URL
-  \url{https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1}.
-\newblock SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases,
-  1,595,923 events, 42 activities. License: CC BY 4.0.
+%%% 10
+\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2025}]{ospanov2025iot_ijict}
+\begin{barticle}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\batitle{Optimizing warehouse monitoring with {IoT} sensors and machine
+  learning: An empirical study}.
+\bjtitle{International Journal of Information and Communication Technologies}
+\bvolume{6}(\bissue{21}),
+\bfpage{127}--\blpage{143}
+(\byear{2025})
+\doiurl{10.54309/IJICT.2025.21.1.009}
+\end{barticle}
+\endbibitem
 
-\bibitem[Zaharia et~al.(2016)Zaharia, Xin, Wendell, Das, Armbrust, Dave, Meng,
-  Rosen, Venkataraman, Franklin, Ghodsi, Gonzalez, Shenker, and
-  Stoica]{zaharia2016apache}
-Matei Zaharia, Reynold~S. Xin, Patrick Wendell, Tathagata Das, Michael
-  Armbrust, Ankur Dave, Xiangrui Meng, Josh Rosen, Shivaram Venkataraman,
-  Michael~J. Franklin, Ali Ghodsi, Joseph Gonzalez, Scott Shenker, and Ion
-  Stoica.
-\newblock Apache {Spark}: A unified engine for big data processing.
-\newblock \emph{Communications of the ACM}, 59\penalty0 (11):\penalty0 56--65,
-  2016.
-\newblock \doi{10.1145/2934664}.
+%%% 11
+\bibitem[\protect\citeauthoryear{van~der
+  Aalst}{2019}]{vanderaalst2021objectcentric}
+\begin{bchapter}
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bctitle{Object-centric process mining: Dealing with divergence and convergence
+  in event data}.
+In: \bbtitle{Software Engineering and Formal Methods}.
+\bsertitle{Lecture Notes in Computer Science},
+vol. \bseriesno{11724},
+pp. \bfpage{3}--\blpage{25}.
+\bpublisher{Springer},
+\blocation{Cham}
+(\byear{2019}).
+\doiurl{10.1007/978-3-030-30446-1_1}
+\end{bchapter}
+\endbibitem
+
+%%% 12
+\bibitem[\protect\citeauthoryear{Schuster et~al.}{2023}]{schuster2022cortado}
+\begin{barticle}
+\bauthor{\bsnm{Schuster}, \binits{D.}},
+\bauthor{\bsnm{Zelst}, \binits{S.J.}},
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\batitle{Cortado: A dedicated process mining tool for interactive process
+  discovery}.
+\bjtitle{SoftwareX}
+\bvolume{22},
+\bfpage{101373}
+(\byear{2023})
+\doiurl{10.1016/j.softx.2023.101373}
+\end{barticle}
+\endbibitem
+
+%%% 13
+\bibitem[\protect\citeauthoryear{Burattin}{2022}]{burattin2022streaming}
+\begin{bchapter}
+\bauthor{\bsnm{Burattin}, \binits{A.}}:
+\bctitle{Streaming process mining}.
+In: \bbtitle{Process Mining Handbook}.
+\bsertitle{Lecture Notes in Business Information Processing},
+vol. \bseriesno{448},
+pp. \bfpage{349}--\blpage{372}.
+\bpublisher{Springer},
+\blocation{Cham}
+(\byear{2022}).
+\doiurl{10.1007/978-3-031-08848-3_11}
+\end{bchapter}
+\endbibitem
+
+%%% 14
+\bibitem[\protect\citeauthoryear{Zaharia et~al.}{2016}]{zaharia2016apache}
+\begin{barticle}
+\bauthor{\bsnm{Zaharia}, \binits{M.}},
+\bauthor{\bsnm{Xin}, \binits{R.S.}},
+\bauthor{\bsnm{Wendell}, \binits{P.}},
+\bauthor{\bsnm{Das}, \binits{T.}},
+\bauthor{\bsnm{Armbrust}, \binits{M.}},
+\bauthor{\bsnm{Dave}, \binits{A.}},
+\bauthor{\bsnm{Meng}, \binits{X.}},
+\bauthor{\bsnm{Rosen}, \binits{J.}},
+\bauthor{\bsnm{Venkataraman}, \binits{S.}},
+\bauthor{\bsnm{Franklin}, \binits{M.J.}},
+\bauthor{\bsnm{Ghodsi}, \binits{A.}},
+\bauthor{\bsnm{Gonzalez}, \binits{J.}},
+\bauthor{\bsnm{Shenker}, \binits{S.}},
+\bauthor{\bsnm{Stoica}, \binits{I.}}:
+\batitle{Apache {Spark}: A unified engine for big data processing}.
+\bjtitle{Communications of the ACM}
+\bvolume{59}(\bissue{11}),
+\bfpage{56}--\blpage{65}
+(\byear{2016})
+\doiurl{10.1145/2934664}
+\end{barticle}
+\endbibitem
+
+%%% 15
+\bibitem[\protect\citeauthoryear{van Dongen}{2019}]{vandongen2019bpi2019}
+\begin{botherref}
+\oauthor{\bsnm{Dongen}, \binits{B.}}:
+{BPI Challenge 2019}.
+4TU.ResearchData.
+SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases, 1,595,923
+  events, 42 activities. License: CC BY 4.0
+(2019).
+\doiurl{10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1} .
+\url{https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1}
+\end{botherref}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2026}]{ospanov2026blockchain}
+\begin{barticle}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\batitle{Blockchain-enabled {ERP} warehouse integration with {IoT} dimensioners
+  and machine learning--optimized dimensional weight reconciliation}.
+\bjtitle{International Journal of Information and Communication Technologies}
+\bvolume{7}(\bissue{25}),
+\bfpage{202}--\blpage{217}
+(\byear{2026})
+\doiurl{10.54309/IJICT.2026.25.1.013}
+\end{barticle}
+\endbibitem
 
 \end{thebibliography}

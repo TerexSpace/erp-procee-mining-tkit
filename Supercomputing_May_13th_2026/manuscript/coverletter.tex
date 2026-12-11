@@ -1,0 +1,77 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\setlength{\parskip}{0.8em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+\begin{raggedleft}
+\textbf{Prof. Pedro Alonso-Jord\'a}\\
+Department of Information Systems and Computation\\
+Universitat Polit\`ecnica de Val\`encia\\
+Camino de Vera s/n, 46022 Valencia, Spain\\
+Email: \href{mailto:palonso@upv.es}{palonso@upv.es}\\
+22 September 2026
+\end{raggedleft}
+
+\vspace{1.5em}
+
+\begin{raggedright}
+\textbf{To:}\\
+Editor-in-Chief\\
+\textit{The Journal of Supercomputing}\\
+Springer\\
+\end{raggedright}
+
+\vspace{1.5em}
+
+%\textbf{Subject: Submission of original research manuscript titled ``ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems''}
+
+\vspace{1em}
+
+Dear Editor-in-Chief,
+
+We are pleased to submit our original research manuscript titled \textbf{``ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems''} for consideration for publication in \textit{The Journal of Supercomputing}. The manuscript is co-authored by Almas Ospanov, Pedro Alonso-Jord\'a, and Ainur Zhumadillayeva.
+
+%\subsection*{Context and Core Contributions}
+While process mining has become essential for extracting actionable behavioral models from Enterprise Resource Planning (ERP) systems, the dominant computational bottleneck lies in the ERP-to-event-log extraction pipeline (multi-table joining, temporal sorting, and trace reconstruction). To address this critical operational bottleneck, our work presents \textbf{ERP-ProcessMiner}, an open-source Python toolkit designed for high-throughput event log extraction and process discovery with the following highlights:
+\begin{itemize}[leftmargin=2em]
+    \item \textbf{Formal Complexity Bounds:} We establish formal proofs demonstrating $\mathcal{O}(n \log n)$ time complexity and $\mathcal{O}(n)$ space complexity for the complete processing pipeline.
+    \item \textbf{High-Throughput Vectorized ETL:} Through vectorized operations, ERP-ProcessMiner achieves throughputs of 114,921 to 186,814 events per second, delivering a statistically significant $1.64\text{--}2.20\times$ speedup over the state-of-the-art \texttt{pm4py} library ($p=0.002$).
+    \item \textbf{Declarative Schema Configuration:} We introduce a declarative JSON configuration interface that eliminates repetitive imperative code, reducing executable preprocessing code by an average of 37.7\% across reference ERP scenarios.
+    \item \textbf{Industrial Real-World Validation:} Evaluation on the BPI Challenge 2019 dataset (SAP MM P2P, comprising 794,591 events across 251,734 cases) demonstrates a throughput of 124,237 events/second ($2.29\times$ faster than \texttt{pm4py}) and confirms an empirical scaling slope of $1.107 \pm 0.029$, demonstrating $\mathcal{O}(n \log n)$ scaling on industrial data without code modifications.
+    \item \textbf{Real-Time Streaming Capability:} The directly-follows graph (DFG) discovery kernel supports $\mathcal{O}(1)$-per-event streaming updates, making it suitable for low-latency, real-time enterprise analytics.
+\end{itemize}
+
+%\subsection*{Appropriateness for \textit{The Journal of Supercomputing}}
+%\textit{The Journal of Supercomputing} focuses on high-performance computing, system architecture, scalable algorithms, and data-intensive analytics. 
+We think our work directly aligns with the scope of the journal by addressing critical computational efficiency, high-throughput memory management, and algorithmic scalability challenges in enterprise data processing pipelines. Specifically, our study bridges high-performance data engineering and scalable process analytics by providing formal complexity proofs, rigorous performance profiling, and streaming capabilities tailored for HPC-adjacent and resource-constrained computing environments.
+
+%\subsection*{Declarations}
+In addition, we confirm that:
+\begin{enumerate}
+    \item This manuscript is original, has not been published previously, and is not currently under consideration for publication in any other journal or conference.
+    \item All listed authors have reviewed, approved, and agreed to the submission of this manuscript.
+    \item There are no conflicts of interest to declare regarding this submission.
+\end{enumerate}
+
+Thank you for considering our manuscript for publication in \textit{The Journal of Supercomputing}. We look forward to hearing from you.
+
+\vspace{1.5em}
+
+Sincerely,
+
+\vspace{2em}
+
+\textbf{Prof. Pedro Alonso-Jord\'a} (Corresponding Author)\\
+Department of Information Systems and Computation\\
+Universitat Polit\`ecnica de Val\`encia, Spain\\
+Email: \href{mailto:palonso@upv.es}{palonso@upv.es}
+
+\end{document}

@@ -1,9 +1,7 @@
 # Supercomputing_May_13th_2026
 
-Submission package for:
-
-- **Conference:** International HPC Conference, Spain, July 2–9, 2026
-- **Journal:** The Journal of Supercomputing (Springer, Q2, IF 3.3)
+Submission package for **The Journal of Supercomputing** (Springer Nature).
+The files in `manuscript/` are the version submitted on 22 September 2026.
 
 ---
 
@@ -13,18 +11,19 @@ Submission package for:
 Supercomputing_May_13th_2026/
 ├── README.md                          ← This file
 ├── CODE_REVIEW_AND_RESEARCH_REPORT.md ← Deep analysis of codebase + strengthening plan
+├── authors.md                         ← Author details
 │
-├── manuscript/
-│   ├── supercomputing_paper.tex       ← Full rewritten manuscript (svjour3 class)
-│   ├── references.bib                 ← Bibliography (HPC/process mining focused)
-│   ├── SUBMISSION_INFO.md             ← Journal details, checklist, positioning
-│   └── COVER_LETTER.txt               ← Ready-to-use cover letter
-│
-├── poster/
-│   └── poster.tex                     ← A0 portrait conference poster (beamerposter)
-│
-└── presentation/
-    └── presentation.tex               ← 20-slide 16:9 Beamer presentation
+└── manuscript/
+    ├── supercomputing_paper.tex       ← Manuscript (Springer Nature sn-jnl class)
+    ├── supercomputing_paper.pdf       ← Compiled manuscript
+    ├── references.bib                 ← Bibliography
+    ├── rq_realworld_bpi2019_latex.tex ← BPI Challenge 2019 results table (\input by the manuscript)
+    ├── Figures/                       ← Figures used by the manuscript
+    ├── sn-jnl.cls, sn-*.bst           ← Springer Nature LaTeX template files
+    ├── coverletter.tex / .pdf         ← Cover letter as submitted
+    ├── COVER_LETTER.txt               ← Plain-text copy of the cover letter
+    ├── SUBMISSION_INFO.md             ← Journal details, checklist, positioning
+    └── rev_0/                         ← Earlier draft (svjour3 template), kept for reference
 ```
 
 ---
@@ -32,22 +31,17 @@ Supercomputing_May_13th_2026/
 ## Quick Build
 
 ```bash
-# Manuscript
 cd manuscript
 pdflatex supercomputing_paper.tex
 bibtex supercomputing_paper
 pdflatex supercomputing_paper.tex
 pdflatex supercomputing_paper.tex
 
-# Poster (requires beamerposter package)
-cd poster
-pdflatex poster.tex
-
-# Presentation
-cd presentation
-pdflatex presentation.tex
-pdflatex presentation.tex  # twice for TOC
+pdflatex coverletter.tex
 ```
+
+Requires a TeX Live installation with the LaTeX extra, science and font packages
+(for example `texlive-latex-extra`, `texlive-science`, `texlive-fonts-recommended`, `cm-super`).
 
 ---
 
@@ -63,12 +57,12 @@ pdflatex presentation.tex  # twice for TOC
 
 ---
 
-## Critical Issues to Fix Before Final Submission
+## Code Review Items
 
-See `CODE_REVIEW_AND_RESEARCH_REPORT.md` for full details. Most urgent:
+See `CODE_REVIEW_AND_RESEARCH_REPORT.md` for full details.
 
-1. **Replace fabricated fitness values** in `experiments/comparative_study.py`
-   (lines 97–99 use `random.uniform()` instead of actual conformance calculation)
-2. **Fix token replay bug** in `src/erp_processminer/conformance/token_replay.py`
-   (produced/consumed counted in pre-pass instead of during replay)
-3. **Run 50K-event benchmarks** to verify throughput claims
+1. ✅ Closed — placeholder fitness values in `experiments/comparative_study.py`
+   replaced with values computed by the toolkit's conformance check
+2. ⏳ Open — token replay in `src/erp_processminer/conformance/token_replay.py`
+   counts produced/consumed tokens in a pre-pass instead of during replay
+3. ✅ Closed — benchmarks extended beyond 50K events

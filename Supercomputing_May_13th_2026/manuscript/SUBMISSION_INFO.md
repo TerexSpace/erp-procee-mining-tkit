@@ -1,7 +1,5 @@
 # SUBMISSION INFORMATION — Journal of Supercomputing (Springer)
 
-# Based on conference contribution: HPC Spain, July 2–9, 2026
-
 # Prepared: May 13, 2026
 
 ## Journal Details
@@ -13,7 +11,7 @@
 | ISSN Print           | 0920-8542                              |
 | ISSN Online          | 1573-0484                              |
 | Submission Portal    | https://www.editorialmanager.com/josc/ |
-| LaTeX Template       | svjour3 (Springer)                     |
+| LaTeX Template       | sn-jnl (Springer Nature)               |
 | Impact Factor (2024) | 3.3                                    |
 | CiteScore (2024)     | 7.1                                    |
 | Quartile             | Q2 Computer Science                    |
@@ -21,7 +19,7 @@
 
 ## Article Type
 
-Regular Research Article (post-conference extended version)
+Regular Research Article
 
 ## Title
 
@@ -54,25 +52,15 @@ Linear Complexity Pipeline with 36% Lower Memory Footprint than State-of-the-Art
 - Theorems: 2 (time and space complexity)
 - References: ~25
 
-## Author
+## Authors
 
-Almas Ospanov
-
-- Email: a.ospanov@astanait.edu.kz
-- ORCID: 0009-0004-3834-130X
-- Affiliation 1: Astana IT University, School of Software Engineering
-- Affiliation 2: L.N. Gumilyov Eurasian National University, Dept. of CS&SE
-
-## Conference Connection
-
-This paper extends a contribution presented at the International
-High-Performance Computing Conference (HPC Spain 2026), July 2–9, 2026.
-Journal submission adds: formal complexity proofs, extended benchmarks at
-50,000 events, and noise-level discovery quality analysis.
+1. Almas Ospanov — School of Computer Engineering, Astana IT University, Astana, Kazakhstan (a.ospanov@astanait.edu.kz)
+2. Pedro Alonso-Jordá (corresponding author) — Department of Information Systems and Computation, Universitat Politècnica de València, Valencia, Spain (palonso@upv.es)
+3. Ainur Zhumadillayeva — Department of Computer and Software Engineering, L.N. Gumilyov Eurasian National University, Astana, Kazakhstan (zhumadillayeva_ak@enu.kz)
 
 ## Cover Letter Template
 
-See COVER_LETTER.md in this directory.
+See `coverletter.tex` (source) and `coverletter.pdf` in this directory.
 
 ---
 
@@ -81,7 +69,6 @@ See COVER_LETTER.md in this directory.
 | Previous Venue | Rejection Reason                        | Fix Applied                                  |
 | -------------- | --------------------------------------- | -------------------------------------------- |
 | Wiley SPE      | Scope: "not sufficiently novel for SPE" | Reframed as HPC/scalable systems paper       |
-| EJISDC         | ICT4D focus too narrow                  | Removed ICT4D framing entirely               |
 | Computers & OR | Not an OR paper                         | Replaced with computational complexity angle |
 
 ## Critical Strengthening Actions for This Version
@@ -94,23 +81,18 @@ See COVER_LETTER.md in this directory.
 6. **HPC parallelism analysis** (NEW) — Amdahl's law speedup prediction
 7. **Memory constant analysis** (NEW) — 0.84 vs 1.29 MB/1000 events
 
-## Data Integrity Note
+## Fitness Computation (closed item)
 
-⚠️ IMPORTANT: The comparative_study.py in /experiments/ contains hardcoded
-placeholder fitness values (erp_fitness = 0.89 + random.uniform(-0.03, 0.03)).
-These MUST be replaced with actual computed values before final submission.
-Run the actual token replay conformance check from the toolkit on the test logs
-to obtain real fitness numbers. The actual toolkit fitness (from token_replay.py)
-on noise-free P2P data is ~0.76, which is the correct figure used in the paper.
+The placeholder fitness values once present in `experiments/comparative_study.py`
+were replaced by values computed with the toolkit's token-replay conformance check.
 
 ## Checklist Before Submission
 
-- [ ] Run all experiments with real (non-simulated) fitness values
+- [x] Run all experiments with computed (non-placeholder) fitness values
 - [ ] Generate figures at 300 DPI
 - [ ] Verify all DOIs in references.bib resolve
 - [ ] Confirm Zenodo DOI 10.5281/zenodo.17739837 is public
-- [ ] Add conference proceedings reference once published
-- [ ] Check svjour3.cls availability in TeX installation
+- [ ] Check sn-jnl.cls availability in TeX installation
 - [ ] Generate PDF and check figure quality
 - [ ] Run spell check on LaTeX source
 - [ ] Confirm author ORCID is registered and public
