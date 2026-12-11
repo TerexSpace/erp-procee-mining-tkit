@@ -1,5 +1,5 @@
 """
-A simplified implementation of token-based replay for conformance checking.
+Token-based replay for conformance checking.
 """
 
 from typing import Tuple, List, Dict
@@ -50,57 +50,61 @@ def replay_trace(
     net: PetriNet, trace: Trace, initial_marking: Marking, final_marking: Marking
 ) -> Dict:
     """
-    Performs token-based replay for a single trace and calculates fitness metrics.
-    """
-    # Pre-build label→transition map once per trace (O(t)) rather than scanning
-    # net.transitions on every event (which would be O(t·e)).
-    label_to_trans = {t.label: t for t in net.transitions if t.label is not None}
+    Token-based replay of one trace (Rozinat and van der Aalst, 2008).
 
-    produced = 0
+    Tokens are counted while the trace is replayed:
+
+    * ``produced`` starts with the tokens of the initial marking and grows by
+      the output places of every transition that fires;
+    * ``consumed`` grows by the input places of every transition that fires and
+      by the tokens of the final marking, which are consumed at the end;
+    * ``missing`` counts tokens that had to be created because a place was
+      empty when a transition fired or when the final marking was consumed;
+    * ``remaining`` counts the tokens left over after the final marking has
+      been consumed.
+
+    An event whose activity has no transition in the net cannot be replayed;
+    it is counted as one missing and one consumed token.
+
+    fitness = 0.5 * (1 - missing / consumed) + 0.5 * (1 - remaining / produced)
+    """
+    label_to_trans = {t.label: t for t in net.transitions if t.label is not None}
+    marking: Dict = {p: c for p, c in initial_marking.tokens.items() if c}
+
+    produced = sum(marking.values())
     consumed = 0
     missing = 0
-    remaining = 0
 
-    # Calculate produced and consumed tokens for a perfect replay
     for event in trace:
         t = label_to_trans.get(event.activity)
-        if t is not None:
-            consumed += len({arc.source for arc in net.in_arcs(t)})
-            produced += len({arc.target for arc in net.out_arcs(t)})
-
-    # Guard: if no matching transitions exist at all, the net does not model
-    # this trace at all — return zero fitness rather than dividing by zero.
-    if consumed == 0:
-        return {
-            'fitness': 0.0,
-            'produced_tokens': produced,
-            'consumed_tokens': consumed,
-            'missing_tokens': len(list(trace)),
-            'remaining_tokens': 0,
-        }
-
-    current_marking = initial_marking
-    for event in trace:
-        enabled_transitions = get_enabled_transitions(net, current_marking)
-
-        # Find a transition that matches the event's activity among enabled ones
-        matching_enabled = [t for t in enabled_transitions if t.label == event.activity]
-
-        if matching_enabled:
-            current_marking = execute_transition(net, current_marking, matching_enabled[0])
-        else:
-            # This event could not be replayed (missing token)
+        if t is None:
             missing += 1
+            consumed += 1
+            continue
+        inputs = {arc.source for arc in net.in_arcs(t) if isinstance(arc.source, Place)}
+        outputs = {arc.target for arc in net.out_arcs(t) if isinstance(arc.target, Place)}
+        for place in inputs:
+            if marking.get(place, 0) < 1:
+                missing += 1
+                marking[place] = marking.get(place, 0) + 1
+            marking[place] -= 1
+            consumed += 1
+        for place in outputs:
+            marking[place] = marking.get(place, 0) + 1
+            produced += 1
 
-    # Check for remaining tokens
-    for place, count in current_marking.tokens.items():
-        if place in final_marking.tokens:
-            remaining += abs(count - final_marking[place])
-        else:
-            remaining += count
+    for place, count in final_marking.tokens.items():
+        have = marking.get(place, 0)
+        if have < count:
+            missing += count - have
+            have = count
+        marking[place] = have - count
+        consumed += count
+
+    remaining = sum(c for c in marking.values() if c > 0)
 
     fitness = (
-        0.5 * (1 - missing / consumed)
+        0.5 * (1 - missing / consumed if consumed > 0 else 1)
         + 0.5 * (1 - remaining / produced if produced > 0 else 1)
     )
 
