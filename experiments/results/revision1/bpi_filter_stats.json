@@ -1,0 +1,67 @@
+{
+  "source_file": "BPI_Challenge_2019.xes",
+  "source_sha256": "af63bc687fc4152f2123b05c3af7772b37ef3fce2d3f67f812666c9e356baae7",
+  "funnel": [
+    {
+      "step": "Full log",
+      "events": 1595923,
+      "cases": 251734,
+      "activity_types": 42
+    },
+    {
+      "step": "Three activities kept",
+      "events": 794591,
+      "cases": 251734,
+      "activity_types": 3
+    }
+  ],
+  "before_filter": {
+    "events": 1595923,
+    "cases": 251734,
+    "activity_types": 42
+  },
+  "after_filter": {
+    "events": 794591,
+    "cases": 251734,
+    "activity_types": 3
+  },
+  "events_per_kept_activity": {
+    "Record Goods Receipt": 314097,
+    "Create Purchase Order Item": 251734,
+    "Record Invoice Receipt": 228760
+  },
+  "removed_activity_types": 39,
+  "removed_events": 801332,
+  "cases_without_any_kept_activity": 0,
+  "cases_with_all_three_kept_activities": 210370,
+  "ten_most_frequent_removed_activities": {
+    "Vendor creates invoice": 219919,
+    "Clear Invoice": 194393,
+    "Record Service Entry Sheet": 164975,
+    "Remove Payment Block": 57136,
+    "Create Purchase Requisition Item": 46592,
+    "Receive Order Confirmation": 32065,
+    "Change Quantity": 21449,
+    "Change Price": 12423,
+    "Delete Purchase Order Item": 8875,
+    "Change Approval for Purchase Order": 7541
+  },
+  "agreement_with_committed_tables": {
+    "po_creation": {
+      "rows_from_xes": 251734,
+      "rows_committed": 251734,
+      "same_cases": true
+    },
+    "goods_receipt": {
+      "rows_from_xes": 314097,
+      "rows_committed": 314097,
+      "same_cases": true
+    },
+    "invoice_receipt": {
+      "rows_from_xes": 228760,
+      "rows_committed": 228760,
+      "same_cases": true
+    }
+  },
+  "matches_committed_tables": true
+}

@@ -1,0 +1,15 @@
+cases,events,tool,same_edges,same_starts,same_ends,edges
+100,795,pm4py_object,True,True,True,16
+100,795,pm4py_frame,True,True,True,16
+500,3979,pm4py_object,True,True,True,21
+500,3979,pm4py_frame,True,True,True,21
+1000,7937,pm4py_object,True,True,True,21
+1000,7937,pm4py_frame,True,True,True,21
+5000,39700,pm4py_object,True,True,True,21
+5000,39700,pm4py_frame,True,True,True,21
+10000,79442,pm4py_object,True,True,True,21
+10000,79442,pm4py_frame,True,True,True,21
+50000,397327,pm4py_object,True,True,True,21
+50000,397327,pm4py_frame,True,True,True,21
+100000,794715,pm4py_object,True,True,True,21
+100000,794715,pm4py_frame,True,True,True,21

@@ -1,6 +1,6 @@
 %% BioMed_Central_Bib_Style_v1.01
 
-\begin{thebibliography}{16}
+\begin{thebibliography}{25}
 % BibTex style file: bmc-mathphys.bst (version 2.1), 2014-07-24
 \ifx \bisbn   \undefined \def \bisbn  #1{ISBN #1}\fi
 \ifx \binits  \undefined \def \binits#1{#1}\fi
@@ -44,9 +44,10 @@
 \csname PreBibitemsHook\endcsname
 
 %%% 1
-\bibitem[\protect\citeauthoryear{van~der Aalst}{2016}]{vanderaalst2022handbook}
+\bibitem[\protect\citeauthoryear{{van der
+  Aalst}}{2016}]{vanderaalst2022handbook}
 \begin{bbook}
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
 \bbtitle{Process Mining: Data Science in Action},
 \bedition{2nd} edn.
 \bpublisher{Springer},
@@ -83,15 +84,33 @@
 \bvolume{1}(\bissue{353}),
 \bfpage{259}--\blpage{269}
 (\byear{2025})
-\doiurl{10.32014/2025.2518-1726.338}
+\doiurl{10.32014/2025.2518-1726.338} .
+\bcomment{In Russian}
 \end{barticle}
 \endbibitem
 
 %%% 4
-\bibitem[\protect\citeauthoryear{Berti et~al.}{2023}]{berti2023pm4py}
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2023a}]{berti2023sap}
 \begin{barticle}
 \bauthor{\bsnm{Berti}, \binits{A.}},
-\bauthor{\bsnm{Zelst}, \binits{S.J.}},
+\bauthor{\bsnm{Park}, \binits{G.}},
+\bauthor{\bsnm{Rafiei}, \binits{M.}},
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
+\batitle{A generic approach to extract object-centric event data from databases
+  supporting {SAP ERP}}.
+\bjtitle{Journal of Intelligent Information Systems}
+\bvolume{61},
+\bfpage{835}--\blpage{857}
+(\byear{2023})
+\doiurl{10.1007/s10844-023-00799-9}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2023b}]{berti2023pm4py}
+\begin{barticle}
+\bauthor{\bsnm{Berti}, \binits{A.}},
+\bauthor{\bsnm{{van Zelst}}, \binits{S.J.}},
 \bauthor{\bsnm{Schuster}, \binits{D.}}:
 \batitle{{PM4Py}: A process mining library for {Python}}.
 \bjtitle{Software Impacts}
@@ -102,54 +121,12 @@
 \end{barticle}
 \endbibitem
 
-%%% 5
-\bibitem[\protect\citeauthoryear{Klinkm{\"u}ller
-  et~al.}{2021}]{klinkmullerXES2021}
-\begin{botherref}
-\oauthor{\bsnm{Klinkm{\"u}ller}, \binits{C.}},
-\oauthor{\bsnm{Beest}, \binits{N.R.T.P.}},
-\oauthor{\bsnm{Weber}, \binits{I.}}:
-Xes software support.
-arXiv preprint
-(2021).
-arXiv:2109.08212
-\end{botherref}
-\endbibitem
-
 %%% 6
-\bibitem[\protect\citeauthoryear{Rafiei and van~der
-  Aalst}{2022}]{rafiei2022eventlog}
-\begin{barticle}
-\bauthor{\bsnm{Rafiei}, \binits{M.}},
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
-\batitle{Handling duplicate activity labels in process mining}.
-\bjtitle{Journal on Data Semantics}
-\bvolume{11}(\bissue{3}),
-\bfpage{167}--\blpage{184}
-(\byear{2022})
-\end{barticle}
-\endbibitem
-
-%%% 7
-\bibitem[\protect\citeauthoryear{Bano and Weske}{2022}]{bano2022eventlog}
-\begin{bchapter}
-\bauthor{\bsnm{Bano}, \binits{D.}},
-\bauthor{\bsnm{Weske}, \binits{M.}}:
-\bctitle{Automated event log extraction from {ERP} systems}.
-In: \bbtitle{Proceedings of the 4th International Conference on Process Mining
-  ({ICPM})},
-pp. \bfpage{72}--\blpage{79}.
-\bpublisher{IEEE}, \blocation{???}
-(\byear{2022})
-\end{bchapter}
-\endbibitem
-
-%%% 8
 \bibitem[\protect\citeauthoryear{Schuster et~al.}{2022}]{schuster2022data}
 \begin{barticle}
 \bauthor{\bsnm{Schuster}, \binits{D.}},
-\bauthor{\bsnm{Zelst}, \binits{S.J.}},
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bauthor{\bsnm{{van Zelst}}, \binits{S.J.}},
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
 \batitle{Utilizing domain knowledge in data-driven process discovery: A
   literature review}.
 \bjtitle{Computers \& Industry}
@@ -160,7 +137,7 @@ pp. \bfpage{72}--\blpage{79}.
 \end{barticle}
 \endbibitem
 
-%%% 9
+%%% 7
 \bibitem[\protect\citeauthoryear{Ospanov and
   Zhumadillayeva}{2025}]{ospanov2025iot_sist}
 \begin{bchapter}
@@ -168,9 +145,8 @@ pp. \bfpage{72}--\blpage{79}.
 \bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
 \bctitle{{IoT} and machine learning driven intelligent warehouse monitoring: An
   expanded case study}.
-In: \bbtitle{Proceedings of the {IEEE} 5th International Conference on Smart
-  Information Systems and Technologies ({SIST})},
-pp. \bfpage{1}--\blpage{7}.
+In: \bbtitle{2025 {IEEE} 5th International Conference on Smart Information
+  Systems and Technologies ({SIST})}.
 \bpublisher{IEEE},
 \blocation{Astana, Kazakhstan}
 (\byear{2025}).
@@ -178,7 +154,7 @@ pp. \bfpage{1}--\blpage{7}.
 \end{bchapter}
 \endbibitem
 
-%%% 10
+%%% 8
 \bibitem[\protect\citeauthoryear{Ospanov et~al.}{2025}]{ospanov2025iot_ijict}
 \begin{barticle}
 \bauthor{\bsnm{Ospanov}, \binits{A.}},
@@ -187,18 +163,18 @@ pp. \bfpage{1}--\blpage{7}.
 \batitle{Optimizing warehouse monitoring with {IoT} sensors and machine
   learning: An empirical study}.
 \bjtitle{International Journal of Information and Communication Technologies}
-\bvolume{6}(\bissue{21}),
+\bvolume{6}(\bissue{1}),
 \bfpage{127}--\blpage{143}
 (\byear{2025})
 \doiurl{10.54309/IJICT.2025.21.1.009}
 \end{barticle}
 \endbibitem
 
-%%% 11
-\bibitem[\protect\citeauthoryear{van~der
-  Aalst}{2019}]{vanderaalst2021objectcentric}
+%%% 9
+\bibitem[\protect\citeauthoryear{{van der
+  Aalst}}{2019}]{vanderaalst2021objectcentric}
 \begin{bchapter}
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
 \bctitle{Object-centric process mining: Dealing with divergence and convergence
   in event data}.
 In: \bbtitle{Software Engineering and Formal Methods}.
@@ -212,12 +188,27 @@ pp. \bfpage{3}--\blpage{25}.
 \end{bchapter}
 \endbibitem
 
-%%% 12
+%%% 10
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2024}]{berti2024ocel2}
+\begin{botherref}
+\oauthor{\bsnm{Berti}, \binits{A.}},
+\oauthor{\bsnm{Koren}, \binits{I.}},
+\oauthor{\bsnm{Adams}, \binits{J.N.}},
+\oauthor{\bsnm{Park}, \binits{G.}},
+\oauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}, et al.:
+{OCEL} ({Object-Centric Event Log}) 2.0 Specification.
+arXiv:2403.01975
+(2024).
+\doiurl{10.48550/arXiv.2403.01975}
+\end{botherref}
+\endbibitem
+
+%%% 11
 \bibitem[\protect\citeauthoryear{Schuster et~al.}{2023}]{schuster2022cortado}
 \begin{barticle}
 \bauthor{\bsnm{Schuster}, \binits{D.}},
-\bauthor{\bsnm{Zelst}, \binits{S.J.}},
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\bauthor{\bsnm{{van Zelst}}, \binits{S.J.}},
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
 \batitle{Cortado: A dedicated process mining tool for interactive process
   discovery}.
 \bjtitle{SoftwareX}
@@ -228,7 +219,7 @@ pp. \bfpage{3}--\blpage{25}.
 \end{barticle}
 \endbibitem
 
-%%% 13
+%%% 12
 \bibitem[\protect\citeauthoryear{Burattin}{2022}]{burattin2022streaming}
 \begin{bchapter}
 \bauthor{\bsnm{Burattin}, \binits{A.}}:
@@ -244,7 +235,7 @@ pp. \bfpage{349}--\blpage{372}.
 \end{bchapter}
 \endbibitem
 
-%%% 14
+%%% 13
 \bibitem[\protect\citeauthoryear{Zaharia et~al.}{2016}]{zaharia2016apache}
 \begin{barticle}
 \bauthor{\bsnm{Zaharia}, \binits{M.}},
@@ -270,22 +261,162 @@ pp. \bfpage{349}--\blpage{372}.
 \end{barticle}
 \endbibitem
 
+%%% 14
+\bibitem[\protect\citeauthoryear{Dean and Ghemawat}{2004}]{dean2004mapreduce}
+\begin{bchapter}
+\bauthor{\bsnm{Dean}, \binits{J.}},
+\bauthor{\bsnm{Ghemawat}, \binits{S.}}:
+\bctitle{{MapReduce}: Simplified data processing on large clusters}.
+In: \bbtitle{Proceedings of the 6th USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)},
+pp. \bfpage{137}--\blpage{150}
+(\byear{2004})
+\end{bchapter}
+\endbibitem
+
 %%% 15
-\bibitem[\protect\citeauthoryear{van Dongen}{2019}]{vandongen2019bpi2019}
+\bibitem[\protect\citeauthoryear{Ospanov
+  et~al.}{2026}]{ospanov2026clouderpbench}
+\begin{bchapter}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\bctitle{{CloudERPBench}: An open-source testbed for cost--performance
+  evaluation of cloud {ERP} deployment patterns for {SMEs}}.
+In: \bbtitle{2026 {IEEE} 6th International Conference on Smart Information
+  Systems and Technologies ({SIST})}.
+\bpublisher{IEEE},
+\blocation{Astana, Kazakhstan}
+(\byear{2026}).
+\doiurl{10.1109/SIST61674.2026.11596494}
+\end{bchapter}
+\endbibitem
+
+%%% 16
+\bibitem[\protect\citeauthoryear{Weijters and {van der
+  Aalst}}{2003}]{weijters2003rediscovering}
+\begin{barticle}
+\bauthor{\bsnm{Weijters}, \binits{A.J.M.M.}},
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
+\batitle{Rediscovering workflow models from event-based data using {Little
+  Thumb}}.
+\bjtitle{Integrated Computer-Aided Engineering}
+\bvolume{10}(\bissue{2}),
+\bfpage{151}--\blpage{162}
+(\byear{2003})
+\doiurl{10.3233/ICA-2003-10205}
+\end{barticle}
+\endbibitem
+
+%%% 17
+\bibitem[\protect\citeauthoryear{{van Dongen}}{2019}]{vandongen2019bpi2019}
 \begin{botherref}
-\oauthor{\bsnm{Dongen}, \binits{B.}}:
+\oauthor{\bsnm{{van Dongen}}, \binits{B.}}:
 {BPI Challenge 2019}.
-4TU.ResearchData.
-SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases, 1,595,923
-  events, 42 activities. License: CC BY 4.0
+4TU.ResearchData
 (2019).
 \doiurl{10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1} .
 \url{https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1}
 \end{botherref}
 \endbibitem
 
-%%% 16
-\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2026}]{ospanov2026blockchain}
+%%% 18
+\bibitem[\protect\citeauthoryear{Rozinat and {van der
+  Aalst}}{2008}]{rozinat2008conformance}
+\begin{barticle}
+\bauthor{\bsnm{Rozinat}, \binits{A.}},
+\bauthor{\bsnm{{van der Aalst}}, \binits{W.M.P.}}:
+\batitle{Conformance checking of processes based on monitoring real behavior}.
+\bjtitle{Information Systems}
+\bvolume{33}(\bissue{1}),
+\bfpage{64}--\blpage{95}
+(\byear{2008})
+\doiurl{10.1016/j.is.2007.07.001}
+\end{barticle}
+\endbibitem
+
+%%% 19
+\bibitem[\protect\citeauthoryear{Mu{\~n}oz-Gama and
+  Carmona}{2010}]{munozgama2010etc}
+\begin{bchapter}
+\bauthor{\bsnm{Mu{\~n}oz-Gama}, \binits{J.}},
+\bauthor{\bsnm{Carmona}, \binits{J.}}:
+\bctitle{A fresh look at precision in process conformance}.
+In: \bbtitle{Business Process Management (BPM 2010)}.
+\bsertitle{Lecture Notes in Computer Science},
+vol. \bseriesno{6336},
+pp. \bfpage{211}--\blpage{226}.
+\bpublisher{Springer}, \blocation{???}
+(\byear{2010}).
+\doiurl{10.1007/978-3-642-15618-2_16}
+\end{bchapter}
+\endbibitem
+
+%%% 20
+\bibitem[\protect\citeauthoryear{Amdahl}{1967}]{amdahl1967validity}
+\begin{bchapter}
+\bauthor{\bsnm{Amdahl}, \binits{G.M.}}:
+\bctitle{Validity of the single processor approach to achieving large scale
+  computing capabilities}.
+In: \bbtitle{Proceedings of the April 18--20, 1967, Spring Joint Computer
+  Conference ({AFIPS} '67)},
+pp. \bfpage{483}--\blpage{485}.
+\bpublisher{ACM}, \blocation{???}
+(\byear{1967}).
+\doiurl{10.1145/1465482.1465560}
+\end{bchapter}
+\endbibitem
+
+%%% 21
+\bibitem[\protect\citeauthoryear{Rocklin}{2015}]{rocklin2015dask}
+\begin{bchapter}
+\bauthor{\bsnm{Rocklin}, \binits{M.}}:
+\bctitle{Dask: Parallel computation with blocked algorithms and task
+  scheduling}.
+In: \bbtitle{Proceedings of the 14th Python in Science Conference ({SciPy}
+  2015)}
+(\byear{2015}).
+\doiurl{10.25080/Majora-7b98e3ed-013}
+\end{bchapter}
+\endbibitem
+
+%%% 22
+\bibitem[\protect\citeauthoryear{Moritz et~al.}{2018}]{moritz2018ray}
+\begin{bchapter}
+\bauthor{\bsnm{Moritz}, \binits{P.}},
+\bauthor{\bsnm{Nishihara}, \binits{R.}},
+\bauthor{\bsnm{Wang}, \binits{S.}},
+\bauthor{\bsnm{Tumanov}, \binits{A.}},
+\bauthor{\bsnm{Liaw}, \binits{R.}},
+\bauthor{\bsnm{Liang}, \binits{E.}},
+\bauthor{\bsnm{Elibol}, \binits{M.}},
+\bauthor{\bsnm{Yang}, \binits{Z.}},
+\bauthor{\bsnm{Paul}, \binits{W.}},
+\bauthor{\bsnm{Jordan}, \binits{M.I.}},
+\bauthor{\bsnm{Stoica}, \binits{I.}}:
+\bctitle{Ray: A distributed framework for emerging {AI} applications}.
+In: \bbtitle{13th {USENIX} Symposium on Operating Systems Design and
+  Implementation ({OSDI} 18)},
+pp. \bfpage{561}--\blpage{577}.
+\bpublisher{USENIX Association}, \blocation{???}
+(\byear{2018})
+\end{bchapter}
+\endbibitem
+
+%%% 23
+\bibitem[\protect\citeauthoryear{Kreps et~al.}{2011}]{kreps2011kafka}
+\begin{bchapter}
+\bauthor{\bsnm{Kreps}, \binits{J.}},
+\bauthor{\bsnm{Narkhede}, \binits{N.}},
+\bauthor{\bsnm{Rao}, \binits{J.}}:
+\bctitle{Kafka: A distributed messaging system for log processing}.
+In: \bbtitle{Proceedings of the {NetDB} Workshop on Networking Meets Databases}
+(\byear{2011})
+\end{bchapter}
+\endbibitem
+
+%%% 24
+\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2026a}]{ospanov2026blockchain}
 \begin{barticle}
 \bauthor{\bsnm{Ospanov}, \binits{A.}},
 \bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
@@ -293,11 +424,28 @@ SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases, 1,595,923
 \batitle{Blockchain-enabled {ERP} warehouse integration with {IoT} dimensioners
   and machine learning--optimized dimensional weight reconciliation}.
 \bjtitle{International Journal of Information and Communication Technologies}
-\bvolume{7}(\bissue{25}),
+\bvolume{7}(\bissue{1}),
 \bfpage{202}--\blpage{217}
 (\byear{2026})
 \doiurl{10.54309/IJICT.2026.25.1.013}
 \end{barticle}
+\endbibitem
+
+%%% 25
+\bibitem[\protect\citeauthoryear{Ospanov et~al.}{2026b}]{ospanov2026smeerpx}
+\begin{bchapter}
+\bauthor{\bsnm{Ospanov}, \binits{A.}},
+\bauthor{\bsnm{Alonso-Jord\'{a}}, \binits{P.}},
+\bauthor{\bsnm{Zhumadillayeva}, \binits{A.}}:
+\bctitle{{SME-ERP-X}: An integrated {AI/ML}-tamper-evident audit ledger-digital
+  twin {ERP} architecture with financial feasibility analysis for {SMEs}}.
+In: \bbtitle{2026 {IEEE} 6th International Conference on Smart Information
+  Systems and Technologies ({SIST})}.
+\bpublisher{IEEE},
+\blocation{Astana, Kazakhstan}
+(\byear{2026}).
+\doiurl{10.1109/SIST61674.2026.11596448}
+\end{bchapter}
 \endbibitem
 
 \end{thebibliography}

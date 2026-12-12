@@ -1,0 +1,11 @@
+{
+  "events": 794591,
+  "cases": 251734,
+  "activity_types": 3,
+  "events_per_activity": {
+    "Record Goods Receipt": 314097,
+    "Create Purchase Order Item": 251734,
+    "Record Invoice Receipt": 228760
+  },
+  "cases_with_all_three": 210370
+}

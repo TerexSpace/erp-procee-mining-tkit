@@ -16,10 +16,11 @@ Two public entry points are provided:
                                 timestamp column.
 """
 
-from typing import List, Dict, Any
+from typing import List, Dict, Any, Optional
 import pandas as pd
 
 from erp_processminer.eventlog.structures import Event, Trace, EventLog
+from erp_processminer.io_erp.linking import resolve_case_ids
 
 
 # ---------------------------------------------------------------------------
@@ -82,6 +83,7 @@ def _build_eventlog_from_sorted_df(combined: pd.DataFrame) -> EventLog:
 def apply_mapping_vectorized(
     dataframes: List[pd.DataFrame],
     config: Dict[str, Any],
+    report: Optional[Dict[str, Any]] = None,
 ) -> EventLog:
     """
     Vectorized ETL path.
@@ -99,15 +101,24 @@ def apply_mapping_vectorized(
     5. Iterates the sorted frame with ``itertuples`` (no ``Series`` overhead)
        to instantiate ``Event`` objects and assemble ``Trace`` / ``EventLog``.
 
+    Tables that do not carry the case column may declare a ``link`` to a
+    table that does (directly or through further links); see
+    :mod:`erp_processminer.io_erp.linking` for the rules applied to rows whose
+    reference is missing or matches more than one case.
+
+    The global sort in step 4 is the only sort: each ``Trace`` is created
+    empty and filled in sorted order, so its constructor sorts nothing.
+
     :param dataframes: DataFrames in the same order as ``config['tables']`` keys.
     :param config: Declarative mapping configuration dict.
+    :param report: Optional dict filled with per-table linking statistics.
     :return: An :class:`~erp_processminer.eventlog.structures.EventLog`.
     """
     case_id_col = config['case_id']
     if not case_id_col:
         raise ValueError("Mapping configuration must define a non-empty 'case_id' column.")
 
-    df_map = _resolve_df_map(dataframes, config)
+    df_map = resolve_case_ids(_resolve_df_map(dataframes, config), config, report)
     per_table_frames: List[pd.DataFrame] = []
 
     for table_name, table_config in config['tables'].items():
@@ -144,7 +155,7 @@ def apply_mapping_vectorized(
 
     # --- sort once across all tables ---
     combined = pd.concat(per_table_frames, ignore_index=True)
-    combined.sort_values(['case_id', 'timestamp'], inplace=True, kind='mergesort')
+    combined = combined.sort_values(['case_id', 'timestamp'], kind='mergesort')
 
     return _build_eventlog_from_sorted_df(combined)
 
@@ -152,6 +163,7 @@ def apply_mapping_vectorized(
 def apply_mapping(
     dataframes: List[pd.DataFrame],
     config: Dict[str, Any],
+    report: Optional[Dict[str, Any]] = None,
 ) -> EventLog:
     """
     Transform one or more ERP DataFrames into an EventLog.
@@ -169,12 +181,13 @@ def apply_mapping(
     :param config: Declarative mapping configuration dict.
     :return: An :class:`~erp_processminer.eventlog.structures.EventLog`.
     """
-    return apply_mapping_vectorized(dataframes, config)
+    return apply_mapping_vectorized(dataframes, config, report)
 
 
 def apply_mapping_with_attributes(
     dataframes: List[pd.DataFrame],
     config: Dict[str, Any],
+    report: Optional[Dict[str, Any]] = None,
 ) -> EventLog:
     """
     Legacy row-iteration path that attaches all non-key DataFrame columns
@@ -187,7 +200,7 @@ def apply_mapping_with_attributes(
     if not case_id_col:
         raise ValueError("Mapping configuration must define a non-empty 'case_id' column.")
 
-    df_map = _resolve_df_map(dataframes, config)
+    df_map = resolve_case_ids(_resolve_df_map(dataframes, config), config, report)
 
     for table_name, table_config in config['tables'].items():
         df = df_map[table_name]

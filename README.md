@@ -4,7 +4,7 @@
 [![Tests](https://github.com/TerexSpace/erp-process-mining-tkit/actions/workflows/tests.yml/badge.svg)](https://github.com/TerexSpace/erp-process-mining-tkit/actions/workflows/tests.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-`ERP-ProcessMiner` transforms relational ERP exports into event logs and applies core process mining algorithms for discovery, conformance, and performance analysis. It is designed for researchers, educators, and practitioners who need a lightweight way to bridge ERP schemas with process mining tooling.
+`ERP-ProcessMiner` transforms relational ERP exports into event logs and applies core process mining algorithms for discovery, conformance, and performance analysis. It is designed for researchers, educators, and practitioners who need a declarative, auditable way to bridge ERP schemas with process mining tooling.
 
 ## Key Features
 
@@ -48,6 +48,85 @@ event_log = mappings.apply_mapping([po_df, gr_df], config)
 dfg, start_acts, end_acts = directly_follows.discover_dfg(event_log)
 graphs.visualize_dfg(dfg, start_acts, end_acts, output_file="dfg")
 ```
+
+### Tables without the case key
+
+A table that does not carry the case column can reach it through a table it
+references. Here the invoice records only the goods receipt it settles:
+
+```python
+config = {
+    "case_id": "PO_NUMBER",
+    "tables": {
+        "po":  {"entity_id": "PO_NUMBER", "activity": "'Create PO'", "timestamp": "PO_DATE"},
+        "gr":  {"entity_id": "GR_NUMBER", "activity": "'Goods Receipt'", "timestamp": "GR_DATE"},
+        "inv": {"entity_id": "INV_NUMBER", "activity": "'Record Invoice'", "timestamp": "INV_DATE",
+                "link": {"table": "gr", "foreign_key": "GR_REF", "references": "GR_NUMBER",
+                         "on_missing": "drop", "on_multiple": "error"}},
+    },
+}
+report = {}
+event_log = mappings.apply_mapping([po_df, gr_df, inv_df], config, report)
+print(report["inv"])   # rows, linked_rows, missing_rows, ambiguous_rows, rows_dropped, ...
+```
+
+`on_missing` (`drop`, `keep`, `error`) decides what happens to a row whose
+reference matches nothing; `on_multiple` (`error`, `drop`, `first`, `all`)
+decides what happens when it matches more than one case. Links can be chained.
+With `keep`, orphan rows become cases named `UNLINKED:<table>:<key>`; set
+`"orphan_key"` in the link to a column, a list of columns (e.g.
+`["BUKRS", "GJAHR", "BELNR"]`) or `"__row__"` when document numbers are reused.
+Any table may set `"on_null_entity"` (`keep`, `drop`, `error`) for rows whose
+`entity_id` is empty. See `src/erp_processminer/io_erp/linking.py` for the
+exact rules.
+
+### Multi-process DFG
+
+```python
+from erp_processminer.discovery.parallel import discover_dfg_partitioned
+
+dfg, starts, ends = discover_dfg_partitioned([po_df, gr_df, inv_df], config, n_workers=4)
+```
+
+Cases are hashed into `n_workers` partitions after linking; each worker process
+builds the event log and DFG of its partition and the parent adds them up. The
+result equals the sequential `discover_dfg(apply_mapping_vectorized(...))`.
+
+### Streaming DFG with late events
+
+```python
+from datetime import timedelta
+from erp_processminer.discovery.streaming import StreamingDFG
+
+stream = StreamingDFG(allowed_lateness=timedelta(hours=1),
+                      end_activities={"Process Payment"},
+                      idle_timeout=timedelta(days=30))
+for case_id, activity, timestamp in events:      # in arrival order
+    stream.add(case_id, activity, timestamp)
+stream.edges            # directly-follows counts
+stream.late_events_dropped, stream.open_cases
+```
+
+Late events within `allowed_lateness` are inserted in time order and the graph
+is corrected; a case's state is deleted once it is closed and the watermark has
+passed its last event. An in-order event costs O(1) plus O(log m) amortised for
+the eviction heap (m open cases); a late event costs O(k) in the worst case for
+a case with k buffered events. Identifiers of deleted cases are remembered for
+`deleted_retention` (default: lateness + idle timeout), so memory stays bounded.
+
+## Reproducing the experiments of the paper
+
+```bash
+python experiments/revision_r1.py all     # memory, quality, workflows, loc, bpi, bpi_scaling (and single-seed timing)
+python experiments/revision_r2.py all     # multi-seed timing, gc, large memory, linking, streaming, parallel
+python experiments/revision_tables.py     # tables and figures of the manuscript from the CSV results
+python experiments/bpi2019_filter_stats.py BPI_Challenge_2019.xes   # BPI filtering funnel (needs the XES file)
+```
+
+Results are written to `experiments/results/revision1/`, each experiment with an
+`<experiment>_environment.json` (git commit, machine, package versions).
+Scripts and results of the originally submitted version are in
+`experiments/legacy_v0/` and `experiments/results/legacy_v0/` (superseded).
 
 ### Command-line interface
 

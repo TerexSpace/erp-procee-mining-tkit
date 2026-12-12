@@ -1,0 +1,6 @@
+scenario,description,imperative_python,erp_pm_python,erp_pm_configuration,erp_pm_total,reduction_total_pct,reduction_python_only_pct
+Simple P2P,"2 tables (PO header, Invoice)",19,5,7,12,36.8,73.7
+Standard P2P,"4 tables (PO, GR, Invoice, Payment)",22,5,9,14,36.4,77.3
+Complex P2P,6 tables with activity from column,23,5,11,16,30.4,78.3
+O2C Process,Order-to-Cash (5 tables),25,5,10,15,40.0,80.0
+Multi-Entity,Parallel case IDs (PO + line items),29,7,9,16,44.8,75.9
