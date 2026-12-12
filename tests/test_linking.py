@@ -122,3 +122,89 @@ def test_link_cycle_is_rejected():
     gr = gr.drop(columns=["PO_NUMBER"]).assign(X="INV-100")
     with pytest.raises(ValueError, match="cycle"):
         apply_mapping([po, gr, inv], config)
+
+
+# --------------------------------------------------------------- edge cases
+def _orphan_config(orphan_key=None, on_null_entity=None):
+    config = _config(on_missing="keep")
+    if orphan_key is not None:
+        config["tables"]["inv"]["link"]["orphan_key"] = orphan_key
+    if on_null_entity is not None:
+        config["tables"]["gr"]["on_null_entity"] = on_null_entity
+    return config
+
+
+def _orphan_tables():
+    po, gr, _ = _tables()
+    # Two unrelated orphan invoices reuse the number I-9 in different company
+    # codes; a third has an empty reference.
+    inv = pd.DataFrame({
+        "INV_NUMBER": ["I-9", "I-9", "I-7"],
+        "BUKRS": ["1000", "2000", "1000"],
+        "GR_REF": ["GR-98", "GR-99", ""],
+        "INV_DATE": ["2024-01-08", "2024-01-09", "2024-01-10"],
+    })
+    return po, gr, inv
+
+
+def test_empty_reference_counts_as_missing():
+    report = {}
+    apply_mapping(list(_orphan_tables()), _orphan_config(), report)
+    assert report["inv"]["missing_rows"] == 3
+    assert report["inv"]["linked_rows"] == 0
+
+
+def test_default_orphan_key_merges_rows_and_reports_it():
+    report = {}
+    log = apply_mapping(list(_orphan_tables()), _orphan_config(), report)
+    traces = _traces(log)
+    assert len(traces["UNLINKED:inv:I-9"]) == 2
+    assert report["inv"]["orphan_cases"] == 2
+    assert report["inv"]["orphan_rows_merged"] == 1
+
+
+def test_composite_orphan_key_separates_reused_numbers():
+    report = {}
+    log = apply_mapping(list(_orphan_tables()),
+                        _orphan_config(orphan_key=["BUKRS", "INV_NUMBER"]), report)
+    traces = _traces(log)
+    assert "UNLINKED:inv:1000|I-9" in traces and "UNLINKED:inv:2000|I-9" in traces
+    assert report["inv"]["orphan_rows_merged"] == 0
+
+
+def test_row_orphan_key_gives_every_row_its_own_case():
+    report = {}
+    log = apply_mapping(list(_orphan_tables()), _orphan_config(orphan_key="__row__"), report)
+    orphans = [c for c in _traces(log) if c.startswith("UNLINKED:")]
+    assert len(orphans) == 3
+    assert report["inv"]["orphan_cases"] == 3
+
+
+def test_missing_orphan_key_column_raises():
+    with pytest.raises(ValueError, match="orphan_key"):
+        apply_mapping(list(_orphan_tables()), _orphan_config(orphan_key="NOPE"))
+
+
+def _null_gr_tables():
+    po, gr, inv = _tables()
+    gr = gr.copy()
+    gr.loc[2, "GR_NUMBER"] = None          # goods receipt without a document number
+    return po, gr, inv
+
+
+def test_null_entity_key_is_kept_and_reported_by_default():
+    report = {}
+    log = apply_mapping(list(_null_gr_tables()), _orphan_config(), report)
+    assert report["gr"]["null_entity_rows"] == 1
+    assert _traces(log)["PO-2"].count("Goods Receipt") == 2
+
+
+def test_null_entity_key_can_be_dropped():
+    report = {}
+    log = apply_mapping(list(_null_gr_tables()), _orphan_config(on_null_entity="drop"), report)
+    assert _traces(log)["PO-2"].count("Goods Receipt") == 1
+
+
+def test_null_entity_key_can_raise():
+    with pytest.raises(ValueError, match="empty 'GR_NUMBER'"):
+        apply_mapping(list(_null_gr_tables()), _orphan_config(on_null_entity="error"))

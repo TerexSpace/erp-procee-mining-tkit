@@ -10,8 +10,8 @@ Experiments for the first revision of the Journal of Supercomputing manuscript.
     python experiments/revision_r1.py bpi            # BPI 2019 tables in experiments/data
     python experiments/revision_r1.py bpi_scaling    # BPI 2019 case subsets, scaling slope
 
-Outputs go to experiments/results/revision1/. Every run records the package
-versions and the machine in environment.json.
+Outputs go to experiments/results/revision1/. Every experiment records the
+git commit, package versions and machine in <experiment>_environment.json.
 
 Tools compared on the same task, from the same input DataFrame
 (case_id, activity, timestamp):
@@ -314,7 +314,7 @@ def run_tool_keep(tool, df):
     return frame, pm4py.discover_dfg(frame)
 
 
-def exp_memory(sizes=SIZES, repeats=3):
+def exp_memory(sizes=SIZES, repeats=3, tag=""):
     """Peak memory per tool and size, each measurement in a fresh process.
 
     traced_peak_mb: peak of memory allocated through Python and NumPy while the
@@ -344,9 +344,10 @@ def exp_memory(sizes=SIZES, repeats=3):
     tmp.unlink(missing_ok=True)
     child.unlink(missing_ok=True)
     raw = pd.DataFrame(rows)
-    raw.to_csv(OUT / "memory_raw.csv", index=False)
+    raw.to_csv(OUT / f"memory_raw{tag}.csv", index=False)
     raw.groupby(["cases", "events", "tool"], as_index=False)[
-        ["traced_peak_mb", "rss_peak_mb", "rss_increase_mb"]].median().to_csv(OUT / "memory_summary.csv", index=False)
+        ["traced_peak_mb", "rss_peak_mb", "rss_increase_mb"]].median().to_csv(
+        OUT / f"memory_summary{tag}.csv", index=False)
 
 
 def _split_cases(df, seed, train_share=0.7):
@@ -556,16 +557,47 @@ def exp_bpi_scaling(fractions=(0.01, 0.02, 0.05, 0.1, 0.25, 0.5, 1.0), n_timed=5
     print("bpi scaling done", flush=True)
 
 
-def write_environment():
-    env = dict(python=platform.python_version(), platform=platform.platform(), processor=platform.processor(),
-               cpu_count=os.cpu_count(), recorded_utc=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+def _cpu_model():
+    try:
+        with open("/proc/cpuinfo") as f:
+            for line in f:
+                if line.startswith("model name"):
+                    return line.split(":", 1)[1].strip()
+    except OSError:
+        pass
+    return platform.processor()
+
+
+def _git(*args):
+    try:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True,
+                              check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def write_environment(experiment, started_utc, finished_utc):
+    """Record where and how one experiment ran, in <experiment>_environment.json."""
+    env = dict(experiment=experiment, command=" ".join([Path(sys.argv[0]).name] + sys.argv[1:]),
+               started_utc=started_utc, finished_utc=finished_utc,
+               git_commit=_git("rev-parse", "HEAD"), git_dirty=bool(_git("status", "--porcelain")),
+               python=platform.python_version(), platform=platform.platform(),
+               cpu_model=_cpu_model(), cpu_count=os.cpu_count(),
                packages={p: metadata.version(p) for p in ("pandas", "numpy", "scipy", "pm4py", "networkx")})
     try:
         import psutil
         env["memory_gb"] = round(psutil.virtual_memory().total / 2**30, 1)
     except ImportError:
         pass
-    (OUT / "environment.json").write_text(json.dumps(env, indent=2) + "\n")
+    (OUT / f"{experiment}_environment.json").write_text(json.dumps(env, indent=2) + "\n")
+
+
+def run_experiments(experiments, chosen):
+    OUT.mkdir(parents=True, exist_ok=True)
+    for name in (experiments if chosen == ["all"] else chosen):
+        started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        experiments[name]()
+        write_environment(name, started, datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
 
 EXPERIMENTS = {"timing": exp_timing, "memory": exp_memory, "quality": exp_quality,
@@ -573,8 +605,4 @@ EXPERIMENTS = {"timing": exp_timing, "memory": exp_memory, "quality": exp_qualit
                "bpi_scaling": exp_bpi_scaling}
 
 if __name__ == "__main__":
-    OUT.mkdir(parents=True, exist_ok=True)
-    write_environment()
-    chosen = sys.argv[1:] or ["all"]
-    for name in (EXPERIMENTS if chosen == ["all"] else chosen):
-        EXPERIMENTS[name]()
+    run_experiments(EXPERIMENTS, sys.argv[1:] or ["all"])
