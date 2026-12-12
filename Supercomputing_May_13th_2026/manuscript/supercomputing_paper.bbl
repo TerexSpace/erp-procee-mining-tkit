@@ -88,7 +88,24 @@
 \endbibitem
 
 %%% 4
-\bibitem[\protect\citeauthoryear{Berti et~al.}{2023}]{berti2023pm4py}
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2023a}]{berti2023sap}
+\begin{barticle}
+\bauthor{\bsnm{Berti}, \binits{A.}},
+\bauthor{\bsnm{Park}, \binits{G.}},
+\bauthor{\bsnm{Rafiei}, \binits{M.}},
+\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
+\batitle{A generic approach to extract object-centric event data from databases
+  supporting {SAP ERP}}.
+\bjtitle{Journal of Intelligent Information Systems}
+\bvolume{61},
+\bfpage{835}--\blpage{857}
+(\byear{2023})
+\doiurl{10.1007/s10844-023-00799-9}
+\end{barticle}
+\endbibitem
+
+%%% 5
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2023b}]{berti2023pm4py}
 \begin{barticle}
 \bauthor{\bsnm{Berti}, \binits{A.}},
 \bauthor{\bsnm{Zelst}, \binits{S.J.}},
@@ -102,49 +119,7 @@
 \end{barticle}
 \endbibitem
 
-%%% 5
-\bibitem[\protect\citeauthoryear{Klinkm{\"u}ller
-  et~al.}{2021}]{klinkmullerXES2021}
-\begin{botherref}
-\oauthor{\bsnm{Klinkm{\"u}ller}, \binits{C.}},
-\oauthor{\bsnm{Beest}, \binits{N.R.T.P.}},
-\oauthor{\bsnm{Weber}, \binits{I.}}:
-Xes software support.
-arXiv preprint
-(2021).
-arXiv:2109.08212
-\end{botherref}
-\endbibitem
-
 %%% 6
-\bibitem[\protect\citeauthoryear{Rafiei and van~der
-  Aalst}{2022}]{rafiei2022eventlog}
-\begin{barticle}
-\bauthor{\bsnm{Rafiei}, \binits{M.}},
-\bauthor{\bsnm{Aalst}, \binits{W.M.P.}}:
-\batitle{Handling duplicate activity labels in process mining}.
-\bjtitle{Journal on Data Semantics}
-\bvolume{11}(\bissue{3}),
-\bfpage{167}--\blpage{184}
-(\byear{2022})
-\end{barticle}
-\endbibitem
-
-%%% 7
-\bibitem[\protect\citeauthoryear{Bano and Weske}{2022}]{bano2022eventlog}
-\begin{bchapter}
-\bauthor{\bsnm{Bano}, \binits{D.}},
-\bauthor{\bsnm{Weske}, \binits{M.}}:
-\bctitle{Automated event log extraction from {ERP} systems}.
-In: \bbtitle{Proceedings of the 4th International Conference on Process Mining
-  ({ICPM})},
-pp. \bfpage{72}--\blpage{79}.
-\bpublisher{IEEE}, \blocation{???}
-(\byear{2022})
-\end{bchapter}
-\endbibitem
-
-%%% 8
 \bibitem[\protect\citeauthoryear{Schuster et~al.}{2022}]{schuster2022data}
 \begin{barticle}
 \bauthor{\bsnm{Schuster}, \binits{D.}},
@@ -160,7 +135,7 @@ pp. \bfpage{72}--\blpage{79}.
 \end{barticle}
 \endbibitem
 
-%%% 9
+%%% 7
 \bibitem[\protect\citeauthoryear{Ospanov and
   Zhumadillayeva}{2025}]{ospanov2025iot_sist}
 \begin{bchapter}
@@ -178,7 +153,7 @@ pp. \bfpage{1}--\blpage{7}.
 \end{bchapter}
 \endbibitem
 
-%%% 10
+%%% 8
 \bibitem[\protect\citeauthoryear{Ospanov et~al.}{2025}]{ospanov2025iot_ijict}
 \begin{barticle}
 \bauthor{\bsnm{Ospanov}, \binits{A.}},
@@ -194,7 +169,7 @@ pp. \bfpage{1}--\blpage{7}.
 \end{barticle}
 \endbibitem
 
-%%% 11
+%%% 9
 \bibitem[\protect\citeauthoryear{van~der
   Aalst}{2019}]{vanderaalst2021objectcentric}
 \begin{bchapter}
@@ -212,7 +187,22 @@ pp. \bfpage{3}--\blpage{25}.
 \end{bchapter}
 \endbibitem
 
-%%% 12
+%%% 10
+\bibitem[\protect\citeauthoryear{Berti et~al.}{2024}]{berti2024ocel2}
+\begin{botherref}
+\oauthor{\bsnm{Berti}, \binits{A.}},
+\oauthor{\bsnm{Koren}, \binits{I.}},
+\oauthor{\bsnm{Adams}, \binits{J.N.}},
+\oauthor{\bsnm{Park}, \binits{G.}},
+\oauthor{\bsnm{Aalst}, \binits{W.M.P.}}, et al.:
+{OCEL} ({Object-Centric Event Log}) 2.0 Specification.
+arXiv:2403.01975
+(2024).
+\doiurl{10.48550/arXiv.2403.01975}
+\end{botherref}
+\endbibitem
+
+%%% 11
 \bibitem[\protect\citeauthoryear{Schuster et~al.}{2023}]{schuster2022cortado}
 \begin{barticle}
 \bauthor{\bsnm{Schuster}, \binits{D.}},
@@ -228,7 +218,7 @@ pp. \bfpage{3}--\blpage{25}.
 \end{barticle}
 \endbibitem
 
-%%% 13
+%%% 12
 \bibitem[\protect\citeauthoryear{Burattin}{2022}]{burattin2022streaming}
 \begin{bchapter}
 \bauthor{\bsnm{Burattin}, \binits{A.}}:
@@ -244,7 +234,7 @@ pp. \bfpage{349}--\blpage{372}.
 \end{bchapter}
 \endbibitem
 
-%%% 14
+%%% 13
 \bibitem[\protect\citeauthoryear{Zaharia et~al.}{2016}]{zaharia2016apache}
 \begin{barticle}
 \bauthor{\bsnm{Zaharia}, \binits{M.}},
@@ -270,14 +260,25 @@ pp. \bfpage{349}--\blpage{372}.
 \end{barticle}
 \endbibitem
 
+%%% 14
+\bibitem[\protect\citeauthoryear{Dean and Ghemawat}{2004}]{dean2004mapreduce}
+\begin{bchapter}
+\bauthor{\bsnm{Dean}, \binits{J.}},
+\bauthor{\bsnm{Ghemawat}, \binits{S.}}:
+\bctitle{{MapReduce}: Simplified data processing on large clusters}.
+In: \bbtitle{Proceedings of the 6th USENIX Symposium on Operating Systems
+  Design and Implementation (OSDI)},
+pp. \bfpage{137}--\blpage{150}
+(\byear{2004})
+\end{bchapter}
+\endbibitem
+
 %%% 15
 \bibitem[\protect\citeauthoryear{van Dongen}{2019}]{vandongen2019bpi2019}
 \begin{botherref}
 \oauthor{\bsnm{Dongen}, \binits{B.}}:
 {BPI Challenge 2019}.
-4TU.ResearchData.
-SAP MM Procure-to-Pay event log from Volvo IT Belgium. 251,734 cases, 1,595,923
-  events, 42 activities. License: CC BY 4.0
+4TU.ResearchData
 (2019).
 \doiurl{10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1} .
 \url{https://doi.org/10.4121/uuid:d06aff4b-79f0-45e6-8ec8-e19730c248f1}

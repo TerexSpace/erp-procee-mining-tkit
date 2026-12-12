@@ -170,28 +170,27 @@
 % ABSTRACT
 % ============================================================================
 \abstract{
-Process mining extracts behavioral models from the event logs of enterprise
-systems, but building those logs from relational ERP exports---linking records
-to cases, sorting, and reconstructing traces---precedes every analysis and is
-rarely measured. We present \textbf{ERP-ProcessMiner}, an open-source Python
-toolkit (MIT license) that performs this extraction from a declarative
-configuration, including tables that reach the case only through reference
-keys, with explicit rules for missing and ambiguous references. The pipeline
-sorts the events once and runs in $O(R + n \log n)$ time and linear space for
-$R$ input rows and $n$ events. We compare it with \texttt{pm4py}~2.7 on the same
-task---building the event log and the directly-follows graph (DFG) from the same
-input---at seven scales from 795 to 794,715 events; all pipelines produce
-identical graphs. ERP-ProcessMiner needs \textbf{1.23--1.77$\times$ less time}
-and about 40\% less memory than pm4py's EventLog path (exact Wilcoxon
-$p \le 0.02$), whereas pm4py's DataFrame path, which avoids per-event objects,
-is up to 4.6$\times$ faster and needs a quarter of the memory. The configuration
-reduces preprocessing code by \textbf{37.7\%} on average over five reference
-scenarios. On held-out cases of sequential logs, the built-in Heuristics Miner
-fits within 0.003 of pm4py's; on processes with choices it fits markedly worse,
-and pm4py's miner can be used through the included adapter. On the BPI
-Challenge 2019 SAP log, three tables with 794,591 events are processed at
-159{,}000~events/s. An incremental DFG handles late and out-of-order events
-and releases the state of closed cases.}
+Process mining starts from an event log, but in ERP systems that log must first
+be extracted from relational tables, many of which reach the process instance
+(case) only through chains of reference keys. We present ERP-ProcessMiner, an
+open-source Python toolkit that performs this extraction from a declarative
+configuration, links tables through reference keys with explicit rules for
+missing, ambiguous and empty references, reports what each rule did, and hands
+the event log to pm4py. Three mechanisms address scale. A case-partitioned
+pipeline builds the directly-follows graph (DFG) in several processes and
+merges partial graphs; on four cores it is 3.0--3.7$\times$ faster than the
+sequential pipeline on logs of up to four million events and on the BPI
+Challenge 2019 SAP extract, with identical results. An incremental DFG with a
+watermark reproduces the batch DFG on streams with up to 30\% late events at
+about 10~$\mu$s per event, keeping only open cases in memory, whereas pm4py's
+streaming DFG deviates by 16--40\%. Against ground truth on generated four-table
+ERP data, each linking rule has a predictable effect on precision and recall,
+and linking costs 16--21\% of the pipeline. Sequentially, on the same task and
+with identical DFGs, ERP-ProcessMiner needs 1.15--1.57$\times$ less time than
+pm4py's object-based path and is 3.3--5.3$\times$ slower than its DataFrame path
+beyond 40,000 events; Python's garbage collector accounts for up to 41\% of its
+time and for growth faster than $n \log n$. We report all measurements with
+bootstrap intervals over five datasets per size.}
 
 \keywords{
   Process mining,
@@ -1335,12 +1334,48 @@ shows where it suffices and where the event log should be handed to pm4py.
     \textbf{Gap} & \textbf{Precision} & \textbf{Fitting} \\
     \midrule
 %<GEN quality>
+0\% & 500 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.000 & 1.000 / 1.000 & 100.0\% \\
+0\% & 1{,}000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.000 & 1.000 / 1.000 & 100.0\% \\
+0\% & 5{,}000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.000 & 1.000 / 1.000 & 100.0\% \\
+0\% & 10{,}000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.000 & 1.000 / 1.000 & 100.0\% \\
+0\% & 50{,}000 & 1.000 $\pm$ 0.000 & 1.000 $\pm$ 0.000 & 0.000 & 1.000 / 1.000 & 100.0\% \\
+\midrule
+15\% & 500 & 0.981 $\pm$ 0.003 & 0.983 $\pm$ 0.002 & 0.002 & 1.000 / 1.000 & 85.1\% \\
+15\% & 1{,}000 & 0.981 $\pm$ 0.003 & 0.982 $\pm$ 0.003 & 0.001 & 1.000 / 1.000 & 84.6\% \\
+15\% & 5{,}000 & 0.980 $\pm$ 0.001 & 0.982 $\pm$ 0.001 & 0.001 & 1.000 / 1.000 & 84.5\% \\
+15\% & 10{,}000 & 0.981 $\pm$ 0.001 & 0.983 $\pm$ 0.001 & 0.001 & 1.000 / 1.000 & 85.7\% \\
+15\% & 50{,}000 & 0.981 $\pm$ 0.000 & 0.983 $\pm$ 0.000 & 0.002 & 1.000 / 1.000 & 85.6\% \\
+\midrule
+30\% & 500 & 0.959 $\pm$ 0.004 & 0.962 $\pm$ 0.003 & 0.003 & 1.000 / 1.000 & 69.6\% \\
+30\% & 1{,}000 & 0.961 $\pm$ 0.002 & 0.963 $\pm$ 0.002 & 0.003 & 1.000 / 1.000 & 71.2\% \\
+30\% & 5{,}000 & 0.962 $\pm$ 0.002 & 0.966 $\pm$ 0.001 & 0.003 & 1.000 / 1.000 & 72.2\% \\
+30\% & 10{,}000 & 0.962 $\pm$ 0.001 & 0.965 $\pm$ 0.001 & 0.003 & 1.000 / 1.000 & 72.1\% \\
+30\% & 50{,}000 & 0.962 $\pm$ 0.000 & 0.965 $\pm$ 0.000 & 0.003 & 1.000 / 1.000 & 71.8\% \\
 %</GEN quality>
     \bottomrule
   \end{tabular}
 \end{table*}
 
 %<PROSE rq4>
+Without noise both tools recover the process exactly (fitness and precision
+1.000). With noise, pm4py's net fits the held-out cases slightly better, by
+0.001--0.002 at 15\% noise and 0.003 at 30\% noise; the gap is stable across
+log sizes. The share of perfectly fitting traces is the same for both nets, so
+the gap comes from how the two nets penalize deviating traces:
+ERP-ProcessMiner's net adds a place for every retained causal dependency, and a
+skipped activity then leaves more tokens unconsumed. Fitness computed by
+ERP-ProcessMiner's own token replay agrees with pm4py's to within $10^{-13}$ on
+every split.
+
+Precision is 1.000 for both tools in every configuration, for a structural
+reason: on these logs both miners return the main eight-step sequence, because
+the dependency threshold filters out the infrequent skips and repeats. A strict
+sequence allows exactly one next activity in every state, so it can never allow
+behaviour that the evaluation log does not show, and ETC precision is 1 by
+construction. Precision is therefore not informative on these logs; the
+workflow variants of RQ7, which contain choices, show where it is. (The share
+of discovered DFG edges that occur in the log the DFG was built from, sometimes
+used as a precision proxy, is 1 by definition and is not reported.)
 %</PROSE rq4>
 
 \subsection{RQ5: Real-World Validation (BPI Challenge 2019)}
@@ -1366,6 +1401,10 @@ Table~\ref{tab:bpi2019} reports the results on the three-table BPI~2019 extract
     \textbf{Pipeline} & \textbf{Log (s)} & \textbf{DFG (s)} & \textbf{Total (s)} & \textbf{Events/s} & \textbf{Same DFG} \\
     \midrule
 %<GEN bpi_timing>
+ERP-PM (three tables) & 5.26 & 1.35 & 6.61 $\pm$ 0.84 & 121{,}856 & yes \\
+ERP-PM (one table) & 5.33 & 1.37 & 6.70 $\pm$ 0.47 & 119{,}015 & yes \\
+pm4py (EventLog) & 9.65 & 0.57 & 10.22 $\pm$ 0.77 & 78{,}110 & yes \\
+pm4py (DataFrame) & 0.77 & 0.85 & 1.62 $\pm$ 0.06 & 492{,}188 & yes \\
 %</GEN bpi_timing>
     \bottomrule
   \end{tabular}
@@ -1376,12 +1415,32 @@ Table~\ref{tab:bpi2019} reports the results on the three-table BPI~2019 extract
     \textbf{Miner} & \textbf{Fitness} & \textbf{Precision} & \textbf{F-score} & \textbf{Fitting traces} \\
     \midrule
 %<GEN bpi_quality>
+ERP-PM & 0.809 $\pm$ 0.000 & 1.000 & 0.895 & 0.0\% \\
+pm4py & 0.883 $\pm$ 0.000 & 1.000 & 0.938 & 6.5\% \\
 %</GEN bpi_quality>
     \bottomrule
   \end{tabular}
 \end{table*}
 
 %<PROSE rq5>
+Three findings stand out. First, the three-table configuration processes the
+extract without dataset-specific code in 6.6~s (122,000~events/s), and all
+pipelines produce the same DFG. This required care on pm4py's side: its
+\texttt{log\_converter} keeps the input row order, so the stacked tables must be
+sorted by case and timestamp before conversion; without that sort the EventLog
+path builds traces in table order and a different DFG. Second, the relative
+speed matches the synthetic logs of the same size: ERP-ProcessMiner needs
+1.55$\times$ less time than pm4py's EventLog path and 4.1$\times$ more than its
+DataFrame path. Timing ERP-ProcessMiner on random case subsets from 1\% to
+100\% of the cases gives a global scaling exponent of $1.054 \pm 0.013$
+(standard error; $R^2 = 0.999$), with throughput falling from about 141,000 to
+115,000~events/s, the same super-linear tendency as on the synthetic logs
+(RQ3). Third, discovery quality is lower than on the synthetic logs and the gap
+to pm4py is larger: held-out fitness is 0.809 for ERP-ProcessMiner against
+0.883 for pm4py. Goods receipts repeat and invoices can precede goods
+receipts, and ERP-ProcessMiner's net cannot represent such alternatives
+(Section~\ref{sec:discussion}). Precision is 1.000 for both nets, again
+because both are sequences of the three activities.
 %</PROSE rq5>
 
 \subsection{RQ6: Peak Memory}
@@ -1408,12 +1467,35 @@ process's peak resident memory over its size before the pipeline started.
     \textbf{Events} & \textbf{ERP-PM} & \textbf{EL} & \textbf{DF} & \textbf{ERP-PM} & \textbf{EL} & \textbf{DF} \\
     \midrule
 %<GEN memory>
+795 & 0.5 & 0.7 & 0.5 & 2.4 & 2.7 & 3.1 \\
+3{,}979 & 2.0 & 3.0 & 1.2 & 5.3 & 7.3 & 3.7 \\
+7{,}937 & 3.8 & 6.0 & 2.1 & 9.1 & 13.2 & 4.6 \\
+39{,}700 & 18.3 & 29.4 & 9.6 & 37.0 & 62.6 & 11.4 \\
+79{,}442 & 36.4 & 58.7 & 19.1 & 73.0 & 124.1 & 18.8 \\
+397{,}327 & 182.1 & 293.8 & 93.0 & 358.5 & 609.2 & 89.4 \\
+794{,}715 & 364.2 & 587.7 & 185.9 & 714.1 & 1{,}215.7 & 175.8 \\
+1{,}987{,}085 & 908.6 & 1{,}467.4 & 456.5 & 1{,}953.0 & 2{,}977.1 & 459.8 \\
+3{,}974{,}839 & 1{,}817.4 & 2{,}935.1 & 880.7 & 3{,}908.9 & 5{,}956.2 & 891.3 \\
 %</GEN memory>
     \bottomrule
   \end{tabular}
 \end{table}
 
 %<PROSE rq6>
+Both measures grow linearly with the number of events: from 0.8 to 4.0 million
+events ERP-ProcessMiner's resident memory grows by 0.92--1.01~KB per event,
+pm4py's EventLog path by 1.53--1.57~KB and its DataFrame path by
+0.22--0.23~KB. At four million events the three pipelines need 3.9, 6.0 and
+0.9~GB more resident memory than before the pipeline started; the traced
+allocations are about half of that for the two object-based pipelines (1.8 and
+2.9~GB) and about equal to it for the DataFrame path. ERP-ProcessMiner thus
+needs 34--41\% less resident memory than pm4py's EventLog path and
+4.1--4.4 times as much as its DataFrame path at these sizes; most of its memory holds the per-event Python
+objects. The repeated measurements up to 794,715 events differ by less than
+1\% at the largest of those sizes. A log of $n$ events can therefore be
+processed in one pass by ERP-ProcessMiner on a machine with about
+$1~\mathrm{KB} \times n$ of free memory in addition to the input. The memory
+of the multi-process pipeline of RQ10 was not measured.
 %</PROSE rq6>
 
 \subsection{RQ7: Workflow Shape}
@@ -1441,6 +1523,14 @@ runs, one dataset per variant), quality as in RQ4 (three 70/30 splits).
     \textbf{Workflow} & \textbf{Events} & \textbf{length} & \textbf{types} & \textbf{ERP-PM} & \textbf{pm4py EL} & \textbf{pm4py DF} \\
     \midrule
 %<GEN workflows>
+baseline & 79{,}819 & 8.0 & 8 & 175{,}132 & 126{,}530 & 582{,}596 \\
+long cases (20 steps) & 199{,}519 & 20.0 & 8 & 165{,}667 & 112{,}852 & 617{,}738 \\
+long cases (50 steps) & 498{,}622 & 49.9 & 8 & 156{,}472 & 102{,}234 & 666{,}637 \\
+30 activity types & 79{,}820 & 8.0 & 30 & 182{,}209 & 127{,}634 & 583{,}628 \\
+100 activity types & 79{,}780 & 8.0 & 100 & 167{,}424 & 111{,}687 & 612{,}641 \\
+no skips or repeats & 80{,}000 & 8.0 & 8 & 167{,}556 & 110{,}425 & 616{,}607 \\
+frequent skips (20\%) & 66{,}927 & 6.7 & 8 & 159{,}379 & 111{,}063 & 591{,}686 \\
+frequent repeats (20\%) & 91{,}289 & 9.1 & 8 & 146{,}025 & 103{,}535 & 604{,}494 \\
 %</GEN workflows>
     \bottomrule
   \end{tabular}
@@ -1453,12 +1543,38 @@ runs, one dataset per variant), quality as in RQ4 (three 70/30 splits).
     \textbf{Workflow} & \textbf{ERP-PM} & \textbf{pm4py} & \textbf{ERP-PM} & \textbf{pm4py} \\
     \midrule
 %<GEN workflows_quality>
+baseline & 0.371 & 0.692 & 1.000 & 0.772 \\
+long cases (20 steps) & 0.325 & 0.912 & 1.000 & 0.634 \\
+long cases (50 steps) & 0.224 & 0.982 & 0.856 & 0.359 \\
+30 activity types & 0.234 & 0.582 & 1.000 & 0.857 \\
+100 activity types & 0.082 & 0.617 & 1.000 & 0.873 \\
+no skips or repeats & 0.477 & 0.912 & 1.000 & 0.593 \\
+frequent skips (20\%) & 0.325 & 0.694 & 1.000 & 0.991 \\
+frequent repeats (20\%) & 0.343 & 0.848 & 1.000 & 0.824 \\
 %</GEN workflows_quality>
     \bottomrule
   \end{tabular}
 \end{table*}
 
 %<PROSE rq7>
+\textbf{Speed.} The shape of the process changes throughput little:
+ERP-ProcessMiner processes 146,000--182,000~events/s in every variant,
+including cases of 50 events and logs with 100 activity types, pm4py's
+EventLog path 102,000--128,000~events/s and its DataFrame path
+583,000--667,000~events/s. For the two object-based pipelines the slowest variants are those with
+the most events (50 steps) and the most repeated steps.
+
+\textbf{Quality.} Here the built-in Heuristics Miner falls far behind. Its
+held-out fitness is 0.08--0.48, against 0.58--0.98 for pm4py's Heuristics
+Miner, and it drops as the number of activity types grows (0.37, 0.23 and 0.08
+for 8, 30 and 100 types), because every step then offers more alternatives. The
+reason is structural: ERP-ProcessMiner's net places one place on every
+retained dependency, so an activity waits for a token from each of its
+predecessors, and an exclusive choice between two predecessors leaves one of
+those places empty. Its precision of 1.000 (0.856 for 50-step cases) reflects
+the same restrictiveness: the net allows hardly any behaviour, including much
+of the behaviour that does occur. pm4py's nets fit far better at the price of
+lower precision (0.36--0.99), most visibly for long cases.
 %</PROSE rq7>
 
 \subsection{RQ8: Linking Correctness and Cost}
@@ -1730,10 +1846,11 @@ objects is the change most likely to close the gap, and is future work.
 Because the cases are disjoint, a DFG is a sum of per-case contributions, and
 the case-partitioned pipeline needs no coordination between workers except the
 final merge of at most $|A|^2$ edges. On four cores it reaches a speed-up of
-3.0--3.7$\times$ (RQ10), which replaces the Amdahl estimate of the submitted
-version by a measurement: the sort that limits a stage-parallel design is
-itself partitioned, so only linking and partitioning remain serial, 4--6\% of
-the sequential time. Two limits remain. First, the workers receive their
+3.0--3.7$\times$ (RQ10). A design that parallelizes only the stages around
+a global sort is bounded by Amdahl's law---below 2$\times$ on any number of
+cores if the sort and trace construction are half of the work. Partitioning by
+case removes that bound, because each worker sorts only its own cases; only
+linking and partitioning remain serial, 4--6\% of the sequential time. Two limits remain. First, the workers receive their
 partitions through \texttt{fork}, so the input must fit in the memory of one
 machine; distributing the partitions over nodes, for example with Dask or
 Ray, changes only how the partitions are shipped,
@@ -1830,36 +1947,45 @@ and the Inductive Miner are available only through pm4py.
 \section{Conclusion}
 \label{sec:conclusion}
 
-We presented ERP-ProcessMiner, an open-source Python toolkit that builds event
-logs from relational ERP exports from a declarative configuration, including
-tables that reach the case only through reference keys. Measured on the same
-task as pm4py, with identical results:
+We presented ERP-ProcessMiner, an open-source Python toolkit that extracts
+event logs from relational ERP tables with a declarative configuration,
+including tables that reach the case only through chains of reference keys,
+and hands the log to pm4py for discovery and conformance checking. Measured on
+one 4-core machine, on the same task as pm4py and with identical results:
 
 \begin{itemize}
-  \item ERP-ProcessMiner needs 1.23--1.77$\times$ less time and about 40\% less
-    memory than pm4py's EventLog path at every scale from 795 to 794,715
-    events; pm4py's DataFrame path is up to 4.6$\times$ faster than both and
-    needs a quarter of ERP-ProcessMiner's memory;
-  \item time grows with an empirical exponent of $1.020 \pm 0.037$, consistent
-    with the $O(R + n \log n)$ bound, and memory linearly, at about 1.1~KB per
-    event including the input;
-  \item the declarative configuration reduces preprocessing code by 37.7\% on
-    average over five reference scenarios;
-  \item on held-out cases of sequential logs the built-in Heuristics Miner fits
-    within 0.003 of pm4py's, but it cannot express exclusive choices;
-  \item on the BPI Challenge~2019 SAP extract (794,591 events in three tables) the
-    toolkit runs at 159{,}000~events/s with an empirical scaling exponent of
-    $1.065 \pm 0.003$.
+  \item Linking is explicit and auditable: each rule for missing, ambiguous and
+    empty references has a predictable effect on precision and recall against
+    ground truth, every affected row is reported, and linking takes 16--21\% of
+    the pipeline (3.5 million rows in 6.4~s).
+  \item The case-partitioned pipeline produces the same DFG as the sequential
+    one and is 3.0--3.7$\times$ faster with four processes, on synthetic logs of
+    up to four million events and on the BPI Challenge~2019 extract.
+  \item The incremental DFG reproduces the batch DFG on streams with up to 30\%
+    late events when the allowed lateness covers the delays, at about
+    10~$\mu$s per event, with state bounded by the open cases; pm4py's
+    streaming DFG, which ignores lateness, deviates by 16--40\%.
+  \item Sequentially, ERP-ProcessMiner needs 1.15--1.57$\times$ less time and
+    less memory than pm4py's EventLog path (from 800 to two million events, and
+    34--41\% less memory from 0.8 to 4 million events), while pm4py's DataFrame path is up to 5.3$\times$ faster and needs
+    a quarter of the memory. Above 80,000 events the time grows faster than
+    $n \log n$, mainly because of Python's garbage collector, which takes up to
+    41\% of the time; without it the growth does not exceed that of $n \log n$.
+  \item The declarative configuration reduces preprocessing code by 37.7\% on
+    average over five reference scenarios, and the built-in Heuristics Miner is
+    a baseline that fits within 0.003 of pm4py's on sequential logs but cannot
+    express exclusive choices.
 \end{itemize}
 
-ERP-ProcessMiner is therefore best suited where the extraction itself is the
-hard part---several ERP tables, references instead of case keys, auditable
-rules---and logs of up to a few million events. Future work will (1) build
-traces from columnar data instead of per-event objects, to approach the speed
-and memory of pm4py's DataFrame path, (2) parallelize the pipeline, including
-the sort, since parallelizing only the remaining stages is bounded at about
-$1.78\times$ on 8 cores, (3) connect the streaming DFG to message queues such as
-Kafka, and (4) add a miner that expresses choices.
+ERP-ProcessMiner is therefore suited where the extraction itself is the hard
+part---several ERP tables, references instead of case keys, rules that must be
+auditable---and where the cores of one machine should be used. Future work
+will (1) build traces from columnar data instead of per-event objects, to
+approach the speed and memory of pm4py's DataFrame path and remove the
+garbage-collector cost, (2) partition the linking stage and distribute the
+partitions over several nodes, (3) export the linked tables as object-centric
+event logs (OCEL~2.0), and (4) connect the streaming DFG to message queues such
+as Kafka.
 
 \bmhead{Acknowledgements}
 

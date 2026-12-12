@@ -550,6 +550,643 @@
   0.996,
   1.05
  ],
+ "memory": [
+  {
+   "cases": 100,
+   "events": 795,
+   "tool": "erp_pm",
+   "traced_peak_mb": 0.5165109634399414,
+   "rss_peak_mb": 176.88671875,
+   "rss_increase_mb": 2.3984375
+  },
+  {
+   "cases": 100,
+   "events": 795,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 0.4512796401977539,
+   "rss_peak_mb": 177.5078125,
+   "rss_increase_mb": 3.0625
+  },
+  {
+   "cases": 100,
+   "events": 795,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 0.6785478591918945,
+   "rss_peak_mb": 177.1484375,
+   "rss_increase_mb": 2.68359375
+  },
+  {
+   "cases": 500,
+   "events": 3979,
+   "tool": "erp_pm",
+   "traced_peak_mb": 1.9906578063964844,
+   "rss_peak_mb": 179.90625,
+   "rss_increase_mb": 5.28515625
+  },
+  {
+   "cases": 500,
+   "events": 3979,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 1.156076431274414,
+   "rss_peak_mb": 178.3125,
+   "rss_increase_mb": 3.73828125
+  },
+  {
+   "cases": 500,
+   "events": 3979,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 3.0262575149536133,
+   "rss_peak_mb": 181.8203125,
+   "rss_increase_mb": 7.30078125
+  },
+  {
+   "cases": 1000,
+   "events": 7937,
+   "tool": "erp_pm",
+   "traced_peak_mb": 3.8249521255493164,
+   "rss_peak_mb": 183.98828125,
+   "rss_increase_mb": 9.1015625
+  },
+  {
+   "cases": 1000,
+   "events": 7937,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 2.1044092178344727,
+   "rss_peak_mb": 179.4375,
+   "rss_increase_mb": 4.640625
+  },
+  {
+   "cases": 1000,
+   "events": 7937,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 5.979784965515137,
+   "rss_peak_mb": 188.0078125,
+   "rss_increase_mb": 13.17578125
+  },
+  {
+   "cases": 5000,
+   "events": 39700,
+   "tool": "erp_pm",
+   "traced_peak_mb": 18.253870010375977,
+   "rss_peak_mb": 213.46875,
+   "rss_increase_mb": 36.95703125
+  },
+  {
+   "cases": 5000,
+   "events": 39700,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 9.627755165100098,
+   "rss_peak_mb": 187.79296875,
+   "rss_increase_mb": 11.38671875
+  },
+  {
+   "cases": 5000,
+   "events": 39700,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 29.39220905303955,
+   "rss_peak_mb": 238.96875,
+   "rss_increase_mb": 62.5859375
+  },
+  {
+   "cases": 10000,
+   "events": 79442,
+   "tool": "erp_pm",
+   "traced_peak_mb": 36.37187576293945,
+   "rss_peak_mb": 251.19140625,
+   "rss_increase_mb": 72.9609375
+  },
+  {
+   "cases": 10000,
+   "events": 79442,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 19.148406982421875,
+   "rss_peak_mb": 197.26953125,
+   "rss_increase_mb": 18.8203125
+  },
+  {
+   "cases": 10000,
+   "events": 79442,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 58.65599346160889,
+   "rss_peak_mb": 302.46875,
+   "rss_increase_mb": 124.10546875
+  },
+  {
+   "cases": 50000,
+   "events": 397327,
+   "tool": "erp_pm",
+   "traced_peak_mb": 182.13653182983398,
+   "rss_peak_mb": 545.8828125,
+   "rss_increase_mb": 358.5234375
+  },
+  {
+   "cases": 50000,
+   "events": 397327,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 93.03083229064941,
+   "rss_peak_mb": 278.97265625,
+   "rss_increase_mb": 89.44140625
+  },
+  {
+   "cases": 50000,
+   "events": 397327,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 293.84982109069824,
+   "rss_peak_mb": 796.47265625,
+   "rss_increase_mb": 609.19921875
+  },
+  {
+   "cases": 100000,
+   "events": 794715,
+   "tool": "erp_pm",
+   "traced_peak_mb": 364.18867588043213,
+   "rss_peak_mb": 915.84765625,
+   "rss_increase_mb": 714.09375
+  },
+  {
+   "cases": 100000,
+   "events": 794715,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 185.89488220214844,
+   "rss_peak_mb": 378.44140625,
+   "rss_increase_mb": 175.78125
+  },
+  {
+   "cases": 100000,
+   "events": 794715,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 587.6857995986938,
+   "rss_peak_mb": 1417.40234375,
+   "rss_increase_mb": 1215.70703125
+  },
+  {
+   "cases": 250000,
+   "events": 1987085,
+   "tool": "erp_pm",
+   "traced_peak_mb": 908.6308336257935,
+   "rss_peak_mb": 2191.359375,
+   "rss_increase_mb": 1953.01171875
+  },
+  {
+   "cases": 250000,
+   "events": 1987085,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 456.47098541259766,
+   "rss_peak_mb": 698.99609375,
+   "rss_increase_mb": 459.765625
+  },
+  {
+   "cases": 250000,
+   "events": 1987085,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 1467.3745203018188,
+   "rss_peak_mb": 3215.22265625,
+   "rss_increase_mb": 2977.05078125
+  },
+  {
+   "cases": 500000,
+   "events": 3974839,
+   "tool": "erp_pm",
+   "traced_peak_mb": 1817.3801565170288,
+   "rss_peak_mb": 4207.2265625,
+   "rss_increase_mb": 3908.91796875
+  },
+  {
+   "cases": 500000,
+   "events": 3974839,
+   "tool": "pm4py_frame",
+   "traced_peak_mb": 880.6640357971191,
+   "rss_peak_mb": 1190.1328125,
+   "rss_increase_mb": 891.2734375
+  },
+  {
+   "cases": 500000,
+   "events": 3974839,
+   "tool": "pm4py_object",
+   "traced_peak_mb": 2935.1179180145264,
+   "rss_peak_mb": 6254.96875,
+   "rss_increase_mb": 5956.15234375
+  }
+ ],
+ "bpi_timing": [
+  {
+   "tool": "erp_pm_multitable",
+   "events": 794591,
+   "log_mean_s": 5.262496911400376,
+   "graph_mean_s": 1.3459321300000737,
+   "total_mean_s": 6.60842904140045,
+   "total_sd_s": 0.8372869799366972,
+   "events_per_s": 121855.67408284292,
+   "same_graph_as_erp_pm": true
+  },
+  {
+   "tool": "erp_pm",
+   "events": 794591,
+   "log_mean_s": 5.332089595399884,
+   "graph_mean_s": 1.369302783400053,
+   "total_mean_s": 6.701392378799937,
+   "total_sd_s": 0.47276755319502145,
+   "events_per_s": 119015.40905066612,
+   "same_graph_as_erp_pm": true
+  },
+  {
+   "tool": "pm4py_object",
+   "events": 794591,
+   "log_mean_s": 9.65137044500043,
+   "graph_mean_s": 0.567953960199884,
+   "total_mean_s": 10.219324405200314,
+   "total_sd_s": 0.7664557332962768,
+   "events_per_s": 78110.12990297718,
+   "same_graph_as_erp_pm": true
+  },
+  {
+   "tool": "pm4py_frame",
+   "events": 794591,
+   "log_mean_s": 0.7653505973998108,
+   "graph_mean_s": 0.8510570329999609,
+   "total_mean_s": 1.6164076303997716,
+   "total_sd_s": 0.06405217575921165,
+   "events_per_s": 492187.62301526184,
+   "same_graph_as_erp_pm": true
+  }
+ ],
+ "bpi_scaling": {
+  "slope": 1.0540225386566535,
+  "se": 0.013391306096028944,
+  "r2": 0.9991935717842827,
+  "eps_first": 141508.91630759498,
+  "eps_last": 115322.22296507582
+ },
+ "bpi_quality": [
+  {
+   "tool": "erp_pm",
+   "dataset": "BPI 2019 (3 activities)",
+   "fitness_mean": 0.8093167711445777,
+   "fitness_std": 0.0004541084374376487,
+   "log_fitness_mean": 0.7626017508790909,
+   "log_fitness_std": 0.002931581441698771,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.8946103121877009,
+   "f_score_std": 0.00027749171618518303,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "tool": "pm4py",
+   "dataset": "BPI 2019 (3 activities)",
+   "fitness_mean": 0.8831395548306216,
+   "fitness_std": 0.00014248867035578734,
+   "log_fitness_mean": 0.868854668533625,
+   "log_fitness_std": 0.0008939018160038752,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.9379438162031697,
+   "f_score_std": 8.035965032005426e-05,
+   "perfectly_fitting_share_mean": 0.06474755366057124,
+   "perfectly_fitting_share_std": 0.0006561753674785743
+  }
+ ],
+ "workflows_timing": [
+  {
+   "workflow": "baseline",
+   "activity_types": 8,
+   "steps": 8,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 79819,
+   "mean_case_length": 7.9819,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 175132.10314256995,
+   "pm4py_object_events_per_s": 126529.77123117817,
+   "pm4py_frame_events_per_s": 582596.4649720729
+  },
+  {
+   "workflow": "long cases (20 steps)",
+   "activity_types": 8,
+   "steps": 20,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 199519,
+   "mean_case_length": 19.9519,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 165667.1812628932,
+   "pm4py_object_events_per_s": 112852.11724123191,
+   "pm4py_frame_events_per_s": 617737.6616547218
+  },
+  {
+   "workflow": "long cases (50 steps)",
+   "activity_types": 8,
+   "steps": 50,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 498622,
+   "mean_case_length": 49.8622,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 156471.79362495537,
+   "pm4py_object_events_per_s": 102234.4873058649,
+   "pm4py_frame_events_per_s": 666636.5459827374
+  },
+  {
+   "workflow": "30 activity types",
+   "activity_types": 30,
+   "steps": 8,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 79820,
+   "mean_case_length": 7.982,
+   "distinct_activities": 30,
+   "erp_pm_events_per_s": 182209.13862648618,
+   "pm4py_object_events_per_s": 127634.0169781498,
+   "pm4py_frame_events_per_s": 583628.4608273779
+  },
+  {
+   "workflow": "100 activity types",
+   "activity_types": 100,
+   "steps": 8,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 79780,
+   "mean_case_length": 7.978,
+   "distinct_activities": 100,
+   "erp_pm_events_per_s": 167423.88830396062,
+   "pm4py_object_events_per_s": 111687.06332822218,
+   "pm4py_frame_events_per_s": 612641.289615118
+  },
+  {
+   "workflow": "no skips or repeats",
+   "activity_types": 8,
+   "steps": 8,
+   "skip_rate": 0.0,
+   "repeat_rate": 0.0,
+   "cases": 10000,
+   "events": 80000,
+   "mean_case_length": 8.0,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 167556.01502256253,
+   "pm4py_object_events_per_s": 110425.27037359297,
+   "pm4py_frame_events_per_s": 616607.142372373
+  },
+  {
+   "workflow": "frequent skips (20%)",
+   "activity_types": 8,
+   "steps": 8,
+   "skip_rate": 0.2,
+   "repeat_rate": 0.05,
+   "cases": 10000,
+   "events": 66927,
+   "mean_case_length": 6.6927,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 159378.97204214853,
+   "pm4py_object_events_per_s": 111062.54675889676,
+   "pm4py_frame_events_per_s": 591686.4353726155
+  },
+  {
+   "workflow": "frequent repeats (20%)",
+   "activity_types": 8,
+   "steps": 8,
+   "skip_rate": 0.05,
+   "repeat_rate": 0.2,
+   "cases": 10000,
+   "events": 91289,
+   "mean_case_length": 9.1289,
+   "distinct_activities": 8,
+   "erp_pm_events_per_s": 146025.30072608375,
+   "pm4py_object_events_per_s": 103535.14031052259,
+   "pm4py_frame_events_per_s": 604493.7383081343
+  }
+ ],
+ "workflows_quality": [
+  {
+   "workflow": "100 activity types",
+   "tool": "erp_pm",
+   "fitness_mean": 0.08211055899597502,
+   "fitness_std": 0.00025790493371021433,
+   "log_fitness_mean": 0.08188010577160161,
+   "log_fitness_std": 0.00026575039876897,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.15175994807673743,
+   "f_score_std": 0.00044054274692930816,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "100 activity types",
+   "tool": "pm4py",
+   "fitness_mean": 0.6168030530176777,
+   "fitness_std": 0.003474022796151075,
+   "log_fitness_mean": 0.6188269950938191,
+   "log_fitness_std": 0.0036282536341410245,
+   "precision_mean": 0.8731108414371151,
+   "precision_std": 0.02242715092872511,
+   "f_score_mean": 0.7228625692578602,
+   "f_score_std": 0.01007284640418587,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "30 activity types",
+   "tool": "erp_pm",
+   "fitness_mean": 0.23418967775920477,
+   "fitness_std": 0.00048136141391812853,
+   "log_fitness_mean": 0.2333520384849621,
+   "log_fitness_std": 0.0004745547270394156,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.3795033787375243,
+   "f_score_std": 0.0006319757261010294,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "30 activity types",
+   "tool": "pm4py",
+   "fitness_mean": 0.5823036872838171,
+   "fitness_std": 0.003719206954192442,
+   "log_fitness_mean": 0.5863114504902818,
+   "log_fitness_std": 0.003822108264255456,
+   "precision_mean": 0.856912161887372,
+   "precision_std": 0.0754002754897039,
+   "f_score_mean": 0.692506971045875,
+   "f_score_std": 0.024505063724134187,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "baseline",
+   "tool": "erp_pm",
+   "fitness_mean": 0.37069321855251086,
+   "fitness_std": 0.003328824682478707,
+   "log_fitness_mean": 0.3697278785212766,
+   "log_fitness_std": 0.003373365359635508,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.5408785669399707,
+   "f_score_std": 0.003538789789364883,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "baseline",
+   "tool": "pm4py",
+   "fitness_mean": 0.6918124628467565,
+   "fitness_std": 0.004967574181376614,
+   "log_fitness_mean": 0.6954566450266482,
+   "log_fitness_std": 0.004708602258050987,
+   "precision_mean": 0.7719871664988758,
+   "precision_std": 0.11717146062857588,
+   "f_score_mean": 0.7265931308086856,
+   "f_score_std": 0.052098861653205306,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "frequent repeats (20%)",
+   "tool": "erp_pm",
+   "fitness_mean": 0.34343735831779254,
+   "fitness_std": 0.0027228974119183702,
+   "log_fitness_mean": 0.3415989685988494,
+   "log_fitness_std": 0.002822306079024687,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.5112774640180936,
+   "f_score_std": 0.0030138894240157384,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "frequent repeats (20%)",
+   "tool": "pm4py",
+   "fitness_mean": 0.8475474240214447,
+   "fitness_std": 0.01171089669586748,
+   "log_fitness_mean": 0.8497040897118705,
+   "log_fitness_std": 0.011588687594011935,
+   "precision_mean": 0.8244637661132209,
+   "precision_std": 0.036402204594839976,
+   "f_score_mean": 0.8357196919852155,
+   "f_score_std": 0.024312272396858514,
+   "perfectly_fitting_share_mean": 0.0017777777777777776,
+   "perfectly_fitting_share_std": 0.001953155092360772
+  },
+  {
+   "workflow": "frequent skips (20%)",
+   "tool": "erp_pm",
+   "fitness_mean": 0.3248099890485552,
+   "fitness_std": 0.0008742825571971742,
+   "log_fitness_mean": 0.3271233560046287,
+   "log_fitness_std": 0.0006601430637603958,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.49034910875307897,
+   "f_score_std": 0.000996302646132459,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "frequent skips (20%)",
+   "tool": "pm4py",
+   "fitness_mean": 0.6940426521154196,
+   "fitness_std": 0.003621301919349935,
+   "log_fitness_mean": 0.6943147316567239,
+   "log_fitness_std": 0.004166665927313842,
+   "precision_mean": 0.9905939636835203,
+   "precision_std": 0.0003918858310914746,
+   "f_score_mean": 0.8162135507074914,
+   "f_score_std": 0.0025677527598661444,
+   "perfectly_fitting_share_mean": 0.0012222222222222222,
+   "perfectly_fitting_share_std": 0.00019245008972987518
+  },
+  {
+   "workflow": "long cases (20 steps)",
+   "tool": "erp_pm",
+   "fitness_mean": 0.32467622699837806,
+   "fitness_std": 0.006764074983352049,
+   "log_fitness_mean": 0.32474975816574275,
+   "log_fitness_std": 0.006736578127381698,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.4901709395386762,
+   "f_score_std": 0.007686910344764338,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "long cases (20 steps)",
+   "tool": "pm4py",
+   "fitness_mean": 0.9120628067878123,
+   "fitness_std": 0.007935734015973942,
+   "log_fitness_mean": 0.9111878649649826,
+   "log_fitness_std": 0.007806100593249782,
+   "precision_mean": 0.6339479413897827,
+   "precision_std": 0.02807639856617303,
+   "f_score_mean": 0.7477168337985773,
+   "f_score_std": 0.019185962747654054,
+   "perfectly_fitting_share_mean": 0.0017777777777777776,
+   "perfectly_fitting_share_std": 0.0012619796324000608
+  },
+  {
+   "workflow": "long cases (50 steps)",
+   "tool": "erp_pm",
+   "fitness_mean": 0.22442411083665173,
+   "fitness_std": 0.0005900648597561978,
+   "log_fitness_mean": 0.22434728047562655,
+   "log_fitness_std": 0.0005652630324640016,
+   "precision_mean": 0.8558549853736914,
+   "precision_std": 0.0017199500063511113,
+   "f_score_mean": 0.35560077417909447,
+   "f_score_std": 0.0005925304642523381,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "long cases (50 steps)",
+   "tool": "pm4py",
+   "fitness_mean": 0.9815225408174459,
+   "fitness_std": 0.00021027420166193808,
+   "log_fitness_mean": 0.9815158733868694,
+   "log_fitness_std": 0.00020836947403082655,
+   "precision_mean": 0.35929177103478177,
+   "precision_std": 0.0014357601015077437,
+   "f_score_mean": 0.5260268361021707,
+   "f_score_std": 0.0015100456393047996,
+   "perfectly_fitting_share_mean": 0.018000000000000002,
+   "perfectly_fitting_share_std": 0.002333333333333335
+  },
+  {
+   "workflow": "no skips or repeats",
+   "tool": "erp_pm",
+   "fitness_mean": 0.47695617365323884,
+   "fitness_std": 0.0002565732815695138,
+   "log_fitness_mean": 0.4767818700128492,
+   "log_fitness_std": 0.0002661202558266749,
+   "precision_mean": 1.0,
+   "precision_std": 0.0,
+   "f_score_mean": 0.6458636512592569,
+   "f_score_std": 0.00023525966374593628,
+   "perfectly_fitting_share_mean": 0.0,
+   "perfectly_fitting_share_std": 0.0
+  },
+  {
+   "workflow": "no skips or repeats",
+   "tool": "pm4py",
+   "fitness_mean": 0.9117606840122191,
+   "fitness_std": 0.0005357914838617692,
+   "log_fitness_mean": 0.912528814646942,
+   "log_fitness_std": 0.0005725909560692795,
+   "precision_mean": 0.5933971687150986,
+   "precision_std": 0.0010556123648735813,
+   "f_score_mean": 0.7189093293034295,
+   "f_score_std": 0.0008825693152364495,
+   "perfectly_fitting_share_mean": 0.036444444444444446,
+   "perfectly_fitting_share_std": 0.0010715167512214394
+  }
+ ],
  "linking_keep_equals_drop": true,
  "linking_correctness": [
   {
