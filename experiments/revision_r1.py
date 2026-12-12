@@ -82,7 +82,7 @@ SINGLE_TABLE = {"case_id": "case_id",
 # --------------------------------------------------------------------------- data
 
 def p2p_log(num_cases, skip_prob=None, rep_prob=None, seed=42):
-    """The paper's synthetic P2P logs, generated exactly as in comparative_study.py.
+    """The paper's synthetic P2P logs, generated exactly as in legacy_v0/comparative_study.py.
 
     Without noise arguments this is ``generate_synthetic_event_log`` (RQ1-RQ3:
     10% of cases skip one non-boundary activity, 5% repeat one activity). With
@@ -451,7 +451,7 @@ def exp_workflows(cases=10_000, n_timed=5):
 
 def exp_loc():
     import importlib.util
-    spec = importlib.util.spec_from_file_location("cs", ROOT / "experiments" / "comparative_study.py")
+    spec = importlib.util.spec_from_file_location("cs", ROOT / "experiments" / "legacy_v0" / "comparative_study.py")
     cs = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(cs)
     rows = []
