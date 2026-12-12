@@ -128,8 +128,9 @@ def discover_dfg_partitioned(
     t1 = time.perf_counter()
     cfg = _unlinked_config(config)
     if n_workers <= 1:
+        t2 = t1  # nothing to partition: the whole input is one partition
         partials = [_partial_graph(list(df_map.values()), cfg)]
-        t2 = t3 = time.perf_counter()
+        t3 = time.perf_counter()
     else:
         parts = partition_by_case(df_map, config["case_id"], n_workers)
         t2 = time.perf_counter()
