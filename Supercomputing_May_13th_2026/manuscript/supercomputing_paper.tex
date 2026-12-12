@@ -1,6 +1,6 @@
 % ============================================================================
-% ERP-ProcessMiner: Declarative, Case-Partitioned Extraction of Event Logs
-% from Relational ERP Data
+% ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput
+% Event Log Mining from Enterprise Resource Planning Systems
 %
 % Prepared for: The Journal of Supercomputing (Springer)
 % ISSN: 0920-8542 (print) / 1573-0484 (electronic)
@@ -125,7 +125,7 @@
 
 \begin{document}
 
-\title[ERP-ProcessMiner: Declarative ERP Event Log Extraction]{ERP-ProcessMiner: Declarative, Case-Partitioned Extraction of Event Logs from Relational ERP Data}
+\title[ERP-ProcessMiner: Scalable ERP Event Log Mining]{ERP-ProcessMiner: A Lightweight, Scalable Toolkit for High-Throughput Event Log Mining from Enterprise Resource Planning Systems}
   
 % % \authorrunning{A. Ospanov et al.}
 % % 
@@ -220,7 +220,7 @@ discover how their processes \emph{actually} execute, identify deviations from
 normative models, and quantify performance bottlenecks. The potential for
 continuous operational intelligence drawn directly from ERP audit trails has
 attracted significant research and industrial investment~\cite{Reinkemeyer2020ProcessMiningPractice}.
-Recent systematic reviews confirm that machine learning and hybrid optimisation techniques are increasingly embedded in modern ERP platforms to enable predictive analytics and operational automation~\cite{ospanov2025erpml}.
+Machine learning and hybrid optimisation techniques are also being embedded in ERP platforms for predictive analytics and operational automation~\cite{ospanov2025erpml}.
 
 \subsection{The Preprocessing Bottleneck}
 
@@ -391,7 +391,10 @@ whole pipeline, including the sort, without changing the result
 (Section~\ref{sec:parallel}). For the $10^5$--$10^7$ events of typical ERP batch
 jobs a single multi-core node is enough, and the relevant questions are the
 speed-up per core and the memory per event, which decide whether a workload
-fits a given instance.
+fits a given instance. The same cost--performance questions arise when small
+and medium-sized enterprises choose between deployment patterns of cloud ERP
+systems, for which reproducible testbed measurements are
+available~\cite{ospanov2026clouderpbench}.
 
 % ============================================================================
 % 3. SYSTEM ARCHITECTURE
@@ -587,7 +590,7 @@ constant factors determined by dictionary hash operations.
 \end{algorithm}
 
 \subsubsection{Stage 6: Heuristics Miner (Petri Net Discovery)}
-The simplified Heuristics Miner converts the DFG to a Petri net by computing
+The simplified Heuristics Miner, after~\cite{weijters2003rediscovering}, converts the DFG to a Petri net by computing
 pairwise dependency scores:
 \begin{equation}
   \mathit{dep}(a \to b) = \frac{f(a,b) - f(b,a)}{f(a,b) + f(b,a) + 1}
@@ -1050,7 +1053,8 @@ are measured once.
 Heuristics Miner on the discovery part (dependency threshold 0.5 for both).
 ERP-ProcessMiner's net is converted to a pm4py Petri net, and \emph{both} nets
 are scored on the evaluation part with the same pm4py evaluators: token-based
-replay fitness (mean trace fitness) and ETC precision~\cite{munozgama2010etc},
+replay fitness (mean trace fitness)~\cite{rozinat2008conformance} and ETC
+precision~\cite{munozgama2010etc},
 which measures how much behaviour the model allows beyond what the evaluation
 log shows (1.0 means the model allows nothing that the log does not exhibit).
 Precision must be read together with fitness: a net that cannot replay most
@@ -1847,13 +1851,13 @@ Because the cases are disjoint, a DFG is a sum of per-case contributions, and
 the case-partitioned pipeline needs no coordination between workers except the
 final merge of at most $|A|^2$ edges. On four cores it reaches a speed-up of
 3.0--3.7$\times$ (RQ10). A design that parallelizes only the stages around
-a global sort is bounded by Amdahl's law---below 2$\times$ on any number of
+a global sort is bounded by Amdahl's law~\cite{amdahl1967validity}---below 2$\times$ on any number of
 cores if the sort and trace construction are half of the work. Partitioning by
 case removes that bound, because each worker sorts only its own cases; only
 linking and partitioning remain serial, 4--6\% of the sequential time. Two limits remain. First, the workers receive their
 partitions through \texttt{fork}, so the input must fit in the memory of one
-machine; distributing the partitions over nodes, for example with Dask or
-Ray, changes only how the partitions are shipped,
+machine; distributing the partitions over nodes, for example with Dask~\cite{rocklin2015dask} or
+Ray~\cite{moritz2018ray}, changes only how the partitions are shipped,
 not the result. Second, linking itself is sequential; it can be partitioned by
 the case key of the referenced table, which is future work.
 %</PROSE disc_parallel>
@@ -1861,7 +1865,7 @@ the case key of the referenced table, which is future work.
 \subsection{Streaming Deployments}
 
 %<PROSE disc_streaming>
-The incremental DFG is suited to consuming message queues (Apache Kafka, AWS
+The incremental DFG is suited to consuming message queues (Apache Kafka~\cite{kreps2011kafka}, AWS
 Kinesis) for process monitoring without materializing the full log, provided
 that the allowed lateness covers the delays of the source system. RQ9 shows
 that the choice of $\Delta$ is the decisive parameter: when it covers the
@@ -1887,6 +1891,10 @@ from the references alone; when a share of them is reported, the analyst
 learns that the extraction needs another key (for example, the company code
 next to a document number, which the \texttt{orphan\_key} and composite keys
 support), rather than discovering it later as spurious behaviour in the model.
+Auditability is also addressed at the level of the ERP architecture, for
+example with a tamper-evident, hash-chained audit ledger of
+transactions~\cite{ospanov2026smeerpx}; the linking report plays this role for
+the extraction step.
 
 \subsection{Discovery Quality Trade-offs}
 
@@ -1997,22 +2005,39 @@ and also by PID2023-146569NB-C21, funded by MCIN/AEI/10.13039/501100011033, by {
 The authors are also grateful to the 4TU.ResearchData centre for providing
 public access to the BPI Challenge datasets.
 
-%% \textbf{Funding:} This research did not receive any specific grant from funding
-%% agencies in the public, commercial, or not-for-profit sectors.
-%% 
-%% \textbf{Conflict of Interest:} The author declares no conflicts of interest.
-%% 
-%% \textbf{Data Availability:} Source code and experimental scripts are available upon reasonable request to the corresponding author.
-%% 
-%% \textbf{Author Contributions:} A.~Ospanov: Conceptualization, Methodology,
-%% Software, Formal Analysis, Investigation, Writing (original draft), Visualization.
-%% P.~Alonso-Jord\'{a}: Supervision, Writing (review \& editing).
-%% A.~Zhumadillayeva: Supervision, Writing (review \& editing).
-%% 
-%% \textbf{Generative AI Disclosure:} GitHub Copilot was used for code
-%% autocompletion during toolkit development. All scientific claims, experimental
-%% design, and manuscript text were authored by the human author.
-%% 
+\section*{Declarations}
+
+\begin{itemize}
+\item \textbf{Funding.} This work was supported by grant Programa PROMETEO 2023
+  (CIPROM/2022/20) of the Conselleria de Innovaci\'{o}n, Universidades, Ciencia
+  y Sociedad Digital, Generalitat Valenciana, and by grant PID2023-146569NB-C21,
+  funded by MCIN/AEI/10.13039/501100011033 and by ``ERDF A way of making
+  Europe''.
+\item \textbf{Competing interests.} The authors declare no competing interests.
+\item \textbf{Ethics approval and consent to participate.} Not applicable: the
+  study uses a public event log and synthetic data and involves no human
+  participants.
+\item \textbf{Data availability.} The BPI Challenge 2019 event log is publicly
+  available from 4TU.ResearchData~\cite{vandongen2019bpi2019}. All synthetic
+  data are generated by the scripts in the code repository below, and all raw
+  measurements are published in its folder
+  \texttt{experiments/results/revision1}.
+\item \textbf{Code availability.} The source code of ERP-ProcessMiner, the
+  experiment scripts and the script that generates every table of results are
+  publicly available under the MIT license at
+  \url{https://github.com/TerexSpace/erp-procee-mining-tkit/tree/revision-1}
+  (branch \texttt{revision-1}).
+\item \textbf{Author contributions.} A.~Ospanov: Conceptualization,
+  Methodology, Software, Formal Analysis, Investigation, Writing (original
+  draft), Visualization. P.~Alonso-Jord\'{a}: Supervision, Writing (review \&
+  editing). A.~Zhumadillayeva: Supervision, Writing (review \& editing).
+\item \textbf{Use of generative AI.} GitHub Copilot was used for code
+  autocompletion during the development of the toolkit. In preparing the
+  revised version, the authors used Claude (Anthropic), an AI assistant, to
+  help implement and test code changes, run the experiments, and draft and edit
+  parts of the text. The authors reviewed the code, the results and the text,
+  and take full responsibility for the content of this article.
+\end{itemize}
 
 \begin{appendices}
 
